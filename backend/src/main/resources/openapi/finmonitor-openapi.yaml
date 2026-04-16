@@ -1,0 +1,286 @@
+openapi: 3.0.3
+info:
+  title: FinMarket Monitor API
+  version: 0.1.0
+  description: API for monitoring macroeconomic indicators and release calendar.
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/v1/health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: Service is available
+  /api/v1/auth/login:
+    post:
+      summary: User login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Authentication result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+  /api/v1/indicators:
+    get:
+      summary: Get indicators
+      responses:
+        "200":
+          description: List of indicators
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IndicatorResponse"
+  /api/v1/indicators/{id}:
+    get:
+      summary: Get indicator by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Indicator details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IndicatorResponse"
+        "404":
+          description: Indicator not found
+  /api/v1/calendar/upcoming:
+    get:
+      summary: Get upcoming release events
+      parameters:
+        - name: days
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 14
+      responses:
+        "200":
+          description: Upcoming release events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReleaseEventResponse"
+  /api/v1/watchlists/users/{userId}:
+    get:
+      summary: Get watchlist for user
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: User watchlist
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WatchlistEntryResponse"
+  /api/v1/watchlists/users/{userId}/items/{indicatorId}:
+    post:
+      summary: Add indicator to watchlist
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - name: indicatorId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Indicator added to watchlist
+  /api/v1/alerts/users/{userId}:
+    get:
+      summary: Get alert rules for user
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: Alert rules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AlertRuleResponse"
+    post:
+      summary: Create alert rule
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlertRuleRequest"
+      responses:
+        "200":
+          description: Created alert rule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AlertRuleResponse"
+  /api/v1/admin/imports:
+    post:
+      summary: Upload import file
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Import result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportResultResponse"
+components:
+  parameters:
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+  schemas:
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    AuthResponse:
+      type: object
+      properties:
+        userId:
+          type: integer
+          format: int64
+        email:
+          type: string
+        displayName:
+          type: string
+        role:
+          type: string
+        accessToken:
+          type: string
+    IndicatorResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        unit:
+          type: string
+    ReleaseEventResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        indicatorCode:
+          type: string
+        indicatorName:
+          type: string
+        countryCode:
+          type: string
+        scheduledAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+    WatchlistEntryResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        indicatorId:
+          type: integer
+          format: int64
+        indicatorCode:
+          type: string
+        indicatorName:
+          type: string
+    AlertRuleRequest:
+      type: object
+      required:
+        - indicatorId
+        - conditionType
+        - thresholdValue
+      properties:
+        indicatorId:
+          type: integer
+          format: int64
+        conditionType:
+          type: string
+        thresholdValue:
+          type: number
+          format: double
+        enabled:
+          type: boolean
+    AlertRuleResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        indicatorId:
+          type: integer
+          format: int64
+        indicatorName:
+          type: string
+        conditionType:
+          type: string
+        thresholdValue:
+          type: number
+          format: double
+        enabled:
+          type: boolean
+    ImportResultResponse:
+      type: object
+      properties:
+        fileName:
+          type: string
+        createdRecords:
+          type: integer
+        updatedRecords:
+          type: integer
+        status:
+          type: string

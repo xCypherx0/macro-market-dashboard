@@ -1,0 +1,85 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam linetype ortho
+
+package "Presentation" {
+  [React Pages]
+  [Layouts]
+  [Forms]
+}
+
+package "Control" {
+  interface "IAuthService"
+  interface "IIndicatorService"
+  interface "IReleaseCalendarService"
+  interface "IWatchlistService"
+  interface "IAlertRuleService"
+  interface "IDataImportService"
+  [AuthController]
+  [IndicatorController]
+  [ReleaseCalendarController]
+  [WatchlistController]
+  [AlertRuleController]
+  [AdminImportController]
+}
+
+package "Mediator" {
+  [AuthServiceImpl]
+  [IndicatorServiceImpl]
+  [ReleaseCalendarServiceImpl]
+  [WatchlistServiceImpl]
+  [AlertRuleServiceImpl]
+  [DataImportServiceImpl]
+}
+
+package "Entity" {
+  [User]
+  [Country]
+  [Indicator]
+  [IndicatorValue]
+  [ReleaseEvent]
+  [WatchlistItem]
+  [AlertRule]
+}
+
+package "Foundation" {
+  interface "UserRepository"
+  interface "IndicatorRepository"
+  interface "ReleaseEventRepository"
+  interface "WatchlistItemRepository"
+  interface "AlertRuleRepository"
+}
+
+[React Pages] --> [AuthController]
+[React Pages] --> [IndicatorController]
+[React Pages] --> [ReleaseCalendarController]
+[React Pages] --> [WatchlistController]
+[React Pages] --> [AlertRuleController]
+[React Pages] --> [AdminImportController]
+
+[AuthController] --> "IAuthService"
+[IndicatorController] --> "IIndicatorService"
+[ReleaseCalendarController] --> "IReleaseCalendarService"
+[WatchlistController] --> "IWatchlistService"
+[AlertRuleController] --> "IAlertRuleService"
+[AdminImportController] --> "IDataImportService"
+
+[AuthServiceImpl] ..|> "IAuthService"
+[IndicatorServiceImpl] ..|> "IIndicatorService"
+[ReleaseCalendarServiceImpl] ..|> "IReleaseCalendarService"
+[WatchlistServiceImpl] ..|> "IWatchlistService"
+[AlertRuleServiceImpl] ..|> "IAlertRuleService"
+[DataImportServiceImpl] ..|> "IDataImportService"
+
+[AuthServiceImpl] --> "UserRepository"
+[IndicatorServiceImpl] --> "IndicatorRepository"
+[ReleaseCalendarServiceImpl] --> "ReleaseEventRepository"
+[WatchlistServiceImpl] --> "WatchlistItemRepository"
+[AlertRuleServiceImpl] --> "AlertRuleRepository"
+
+[UserRepository] --> [User]
+[IndicatorRepository] --> [Indicator]
+[ReleaseEventRepository] --> [ReleaseEvent]
+[WatchlistItemRepository] --> [WatchlistItem]
+[AlertRuleRepository] --> [AlertRule]
+@enduml
