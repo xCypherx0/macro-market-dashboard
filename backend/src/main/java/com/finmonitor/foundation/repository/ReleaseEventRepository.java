@@ -1,0 +1,12 @@
+package com.finmonitor.foundation.repository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import com.finmonitor.entity.model.ReleaseEvent;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface ReleaseEventRepository extends JpaRepository<ReleaseEvent, Long> {
+
+    List<ReleaseEvent> findByScheduledAtBetweenOrderByScheduledAtAsc(LocalDateTime from, LocalDateTime to);
+}
