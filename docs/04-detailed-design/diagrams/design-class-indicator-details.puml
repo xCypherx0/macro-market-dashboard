@@ -1,0 +1,68 @@
+@startuml
+hide circle
+skinparam classAttributeIconSize 0
+
+package "control" {
+  class IndicatorController {
+    +getIndicatorDetails(id: Long, countryCode: String, from: LocalDate, to: LocalDate): IndicatorDetailsResponse
+  }
+
+  class IndicatorDetailsResponse {
+    +id: Long
+    +code: String
+    +name: String
+    +category: String
+    +unit: String
+    +countryCode: String
+    +history: List<IndicatorHistoryPoint>
+    +upcomingReleases: List<ReleaseEventItem>
+  }
+
+  class IndicatorHistoryPoint {
+    +referenceDate: LocalDate
+    +actualValue: BigDecimal
+    +previousValue: BigDecimal
+  }
+
+  class ReleaseEventItem {
+    +scheduledAt: LocalDateTime
+    +status: String
+  }
+}
+
+package "mediator" {
+  interface IIndicatorDetailsService {
+    +getIndicatorDetails(id: Long, countryCode: String, from: LocalDate, to: LocalDate): IndicatorDetailsResponse
+  }
+
+  class IndicatorDetailsServiceImpl {
+  }
+}
+
+package "entity" {
+  class Indicator
+  class IndicatorValue
+  class ReleaseEvent
+  class Country
+}
+
+package "foundation" {
+  interface IndicatorRepository
+  interface CountryRepository
+  interface IndicatorValueRepository
+  interface ReleaseEventRepository
+}
+
+IndicatorController --> IIndicatorDetailsService
+IndicatorDetailsServiceImpl ..|> IIndicatorDetailsService
+IndicatorDetailsServiceImpl --> IndicatorRepository
+IndicatorDetailsServiceImpl --> CountryRepository
+IndicatorDetailsServiceImpl --> IndicatorValueRepository
+IndicatorDetailsServiceImpl --> ReleaseEventRepository
+IndicatorRepository --> Indicator
+CountryRepository --> Country
+IndicatorValueRepository --> IndicatorValue
+ReleaseEventRepository --> ReleaseEvent
+IndicatorDetailsResponse *-- IndicatorHistoryPoint
+IndicatorDetailsResponse *-- ReleaseEventItem
+@enduml

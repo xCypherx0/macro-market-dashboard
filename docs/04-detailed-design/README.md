@@ -14,3 +14,9 @@
 3. Добавление индикатора в watchlist.
 4. Создание alert rule.
 5. Импорт данных администратором.
+
+## Диаграммы этапа
+
+- `diagrams/design-class-indicator-details.puml` — диаграмма классов проектирования для карточки индикатора.
+- `diagrams/sequence-view-indicator-card.puml` — сценарий просмотра карточки индикатора.
+- `diagrams/sequence-import-data.puml` — сценарий импорта рыночных данных.
