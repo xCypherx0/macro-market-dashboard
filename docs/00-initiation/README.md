@@ -35,15 +35,12 @@
 ## Предварительный набор сущностей
 
 - `User`
-- `Role`
 - `Country`
 - `Indicator`
 - `IndicatorValue`
 - `ReleaseEvent`
-- `Watchlist`
 - `WatchlistItem`
 - `AlertRule`
-- `DataImportJob`
 
 ## Границы MVP
 

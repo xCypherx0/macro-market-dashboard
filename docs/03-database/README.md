@@ -6,12 +6,10 @@
 
 - `countries`
 - `indicators`
-- `roles`
 
 ### Пользовательские данные
 
 - `users`
-- `watchlists`
 - `watchlist_items`
 - `alert_rules`
 
@@ -19,17 +17,14 @@
 
 - `indicator_values`
 - `release_events`
-- `data_import_jobs`
 
 ## Базовые связи
 
-- `users` -> `roles`
 - `indicator_values` -> `countries`
 - `indicator_values` -> `indicators`
 - `release_events` -> `countries`
 - `release_events` -> `indicators`
-- `watchlists` -> `users`
-- `watchlist_items` -> `watchlists`
+- `watchlist_items` -> `users`
 - `watchlist_items` -> `indicators`
 - `alert_rules` -> `users`
 - `alert_rules` -> `indicators`
