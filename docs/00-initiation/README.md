@@ -59,3 +59,8 @@
 - Trading Economics
 - Investing.com Economic Calendar
 - FRED
+
+## Диаграммы этапа
+
+- `diagrams/idef0-context.puml` — контекстная IDEF0-диаграмма A-0.
+- `diagrams/idef0-decomposition.puml` — декомпозиция основного бизнес-процесса.

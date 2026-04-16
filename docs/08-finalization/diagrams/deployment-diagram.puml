@@ -1,0 +1,31 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam linetype ortho
+
+node "Клиентское устройство" {
+  artifact "Browser\n(React SPA)" as Browser
+}
+
+node "Web Server / Tomcat" {
+  artifact "finmonitor-backend.war" as War
+  component "Spring Boot Application" as App
+  component "REST API" as Api
+}
+
+database "PostgreSQL" as Db
+
+node "Файловая система" {
+  artifact "CSV/JSON Import Files" as Files
+}
+
+Browser --> Api : HTTPS / JSON
+War --> App
+App --> Api
+App --> Db : JDBC
+App --> Files : import
+
+note bottom
+  Целевое развёртывание для web-траектории:
+  browser -> backend WAR on Tomcat -> PostgreSQL
+end note
+@enduml

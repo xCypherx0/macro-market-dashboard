@@ -1,0 +1,19 @@
+@startuml
+skinparam defaultTextAlignment center
+skinparam shadowing false
+skinparam rectangle {
+  RoundCorner 18
+}
+
+rectangle "A-0\nОрганизовать мониторинг\nмакроэкономических показателей\nмирового рынка" as A0 #FFF3D6
+
+rectangle "Входы\n- данные по CPI, PPI, GDP, PMI\n- календарь релизов\n- запросы пользователя" as Input #E8F3FF
+rectangle "Управление\n- цели аналитики\n- бизнес-правила\n- требования курсового проекта\n- роли и права доступа" as Control #EAF7E7
+rectangle "Механизмы\n- web-приложение\n- PostgreSQL\n- администратор\n- пользователь" as Mechanism #F2E9FF
+rectangle "Выходы\n- дашборд и карточки индикаторов\n- календарь публикаций\n- watchlist\n- alert rules\n- отчеты для анализа" as Output #FFE8E8
+
+Control -down-> A0
+Input -right-> A0
+A0 -right-> Output
+Mechanism -up-> A0
+@enduml

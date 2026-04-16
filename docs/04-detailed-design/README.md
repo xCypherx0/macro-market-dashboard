@@ -18,5 +18,8 @@
 ## Диаграммы этапа
 
 - `diagrams/design-class-indicator-details.puml` — диаграмма классов проектирования для карточки индикатора.
+- `diagrams/sequence-login.puml` — сценарий авторизации пользователя.
 - `diagrams/sequence-view-indicator-card.puml` — сценарий просмотра карточки индикатора.
+- `diagrams/sequence-add-watchlist-item.puml` — сценарий добавления индикатора в watchlist.
+- `diagrams/sequence-create-alert-rule.puml` — сценарий создания alert rule.
 - `diagrams/sequence-import-data.puml` — сценарий импорта рыночных данных.
