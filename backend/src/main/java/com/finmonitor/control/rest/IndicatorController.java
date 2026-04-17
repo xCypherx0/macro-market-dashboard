@@ -2,6 +2,7 @@ package com.finmonitor.control.rest;
 
 import java.util.List;
 
+import com.finmonitor.control.dto.IndicatorDetailsResponse;
 import com.finmonitor.control.dto.IndicatorResponse;
 import com.finmonitor.mediator.api.IIndicatorService;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +29,13 @@ public class IndicatorController {
     @GetMapping("/{id}")
     public ResponseEntity<IndicatorResponse> getIndicator(@PathVariable Long id) {
         return indicatorService.findById(id)
+            .map(ResponseEntity::ok)
+            .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{id}/details")
+    public ResponseEntity<IndicatorDetailsResponse> getIndicatorDetails(@PathVariable Long id) {
+        return indicatorService.findDetails(id)
             .map(ResponseEntity::ok)
             .orElseGet(() -> ResponseEntity.notFound().build());
     }

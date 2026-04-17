@@ -1,5 +1,8 @@
 package com.finmonitor.mediator.service;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+
 import com.finmonitor.control.dto.AuthResponse;
 import com.finmonitor.control.dto.LoginRequest;
 import com.finmonitor.entity.model.User;
@@ -35,7 +38,9 @@ public class AuthServiceImpl implements IAuthService {
             user.getEmail(),
             user.getDisplayName(),
             user.getRole().name(),
-            "bootstrap-token"
+            "Basic " + Base64.getEncoder().encodeToString(
+                (request.email() + ":" + request.password()).getBytes(StandardCharsets.UTF_8)
+            )
         );
     }
 }

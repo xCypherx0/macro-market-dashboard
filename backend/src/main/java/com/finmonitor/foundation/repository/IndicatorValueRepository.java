@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface IndicatorValueRepository extends JpaRepository<IndicatorValue, Long> {
 
+    List<IndicatorValue> findByIndicatorIdOrderByReferenceDateAsc(Long indicatorId);
+
     List<IndicatorValue> findByIndicatorIdAndCountryIdAndReferenceDateBetweenOrderByReferenceDateAsc(
         Long indicatorId,
         Long countryId,

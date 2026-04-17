@@ -7,6 +7,8 @@ import java.util.List;
 
 import com.finmonitor.entity.model.Indicator;
 import com.finmonitor.foundation.repository.IndicatorRepository;
+import com.finmonitor.foundation.repository.IndicatorValueRepository;
+import com.finmonitor.foundation.repository.ReleaseEventRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -18,6 +20,12 @@ class IndicatorServiceImplTest {
 
     @Mock
     private IndicatorRepository indicatorRepository;
+
+    @Mock
+    private IndicatorValueRepository indicatorValueRepository;
+
+    @Mock
+    private ReleaseEventRepository releaseEventRepository;
 
     @InjectMocks
     private IndicatorServiceImpl indicatorService;
@@ -32,7 +40,7 @@ class IndicatorServiceImplTest {
             "Measures the average price change of goods and services."
         );
 
-        when(indicatorRepository.findAll()).thenReturn(List.of(indicator));
+        when(indicatorRepository.findAllByOrderByCategoryAscNameAsc()).thenReturn(List.of(indicator));
 
         var result = indicatorService.findAll();
 

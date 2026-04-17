@@ -101,6 +101,14 @@ select {
   flex-wrap: wrap;
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .pill {
   padding: 6px 10px;
   border-radius: 999px;
@@ -193,13 +201,51 @@ select {
   background: #fff;
 }
 
-.primary-button {
+.primary-button,
+.secondary-button {
   padding: 12px 16px;
-  border: 0;
   border-radius: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.primary-button {
+  border: 0;
   background: #c66e1f;
   color: white;
-  cursor: pointer;
+}
+
+.secondary-button {
+  border: 1px solid rgba(16, 29, 48, 0.12);
+  background: rgba(16, 29, 48, 0.04);
+  color: #1a2433;
+}
+
+.inline-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.status-line {
+  margin: 0;
+  color: #235d2b;
+}
+
+.status-line--error {
+  color: #ab2e2e;
+}
+
+.muted {
+  margin-top: 12px;
+  color: rgba(26, 36, 51, 0.68);
+}
+
+.empty-state {
+  color: rgba(26, 36, 51, 0.62);
 }
 
 @media (max-width: 900px) {
@@ -214,5 +260,9 @@ select {
 
   .topbar {
     flex-direction: column;
+  }
+
+  .topbar-actions {
+    justify-content: flex-start;
   }
 }

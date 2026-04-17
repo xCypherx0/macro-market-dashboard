@@ -9,4 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface ReleaseEventRepository extends JpaRepository<ReleaseEvent, Long> {
 
     List<ReleaseEvent> findByScheduledAtBetweenOrderByScheduledAtAsc(LocalDateTime from, LocalDateTime to);
+
+    List<ReleaseEvent> findTop5ByIndicatorIdAndScheduledAtAfterOrderByScheduledAtAsc(Long indicatorId, LocalDateTime from);
 }
