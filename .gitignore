@@ -9,6 +9,7 @@ out/
 .DS_Store
 Thumbs.db
 *.log
+*.pid
 *.tsbuildinfo
 *.tmp
 *.swp
