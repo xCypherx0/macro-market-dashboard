@@ -1,6 +1,7 @@
 package com.finmonitor.entity.model;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -70,5 +71,21 @@ public class ReleaseEvent {
 
     public String getSource() {
         return source;
+    }
+
+    public boolean updateDetails(String status, String source) {
+        boolean changed = false;
+
+        if (!Objects.equals(this.status, status)) {
+            this.status = status;
+            changed = true;
+        }
+
+        if (!Objects.equals(this.source, source)) {
+            this.source = source;
+            changed = true;
+        }
+
+        return changed;
     }
 }

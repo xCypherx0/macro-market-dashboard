@@ -2,6 +2,7 @@ package com.finmonitor.entity.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Objects;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -86,5 +87,26 @@ public class IndicatorValue {
 
     public String getImportance() {
         return importance;
+    }
+
+    public boolean updateValues(BigDecimal actualValue, BigDecimal previousValue, String importance) {
+        boolean changed = false;
+
+        if (!Objects.equals(this.actualValue, actualValue)) {
+            this.actualValue = actualValue;
+            changed = true;
+        }
+
+        if (!Objects.equals(this.previousValue, previousValue)) {
+            this.previousValue = previousValue;
+            changed = true;
+        }
+
+        if (!Objects.equals(this.importance, importance)) {
+            this.importance = importance;
+            changed = true;
+        }
+
+        return changed;
     }
 }

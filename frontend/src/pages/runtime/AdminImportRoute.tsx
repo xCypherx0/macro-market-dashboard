@@ -50,14 +50,25 @@ export function AdminImportRoute() {
       <div className="hero-card">
         <p className="eyebrow">Admin</p>
         <h2>Импорт данных</h2>
-        <p>Страница для загрузки CSV или JSON с историей значений индикаторов и календарем релизов.</p>
+        <p>
+          Страница загружает `CSV` или `JSON` с данными по странам, индикаторам, историческим значениям
+          и календарю релизов.
+        </p>
+        <p className="muted">
+          Формат файла описан в `docs/05-core-implementation/import-format.md`, готовые примеры лежат в
+          `docs/05-core-implementation/samples/`.
+        </p>
       </div>
 
       <section className="panel">
         <form className="form-grid" onSubmit={handleSubmit}>
           <label className="field">
             <span>Файл импорта</span>
-            <input type="file" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
+            <input
+              type="file"
+              accept=".csv,.json,application/json,text/csv"
+              onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+            />
           </label>
           {statusMessage ? <p className="status-line">{statusMessage}</p> : null}
           <button className="primary-button" type="submit">

@@ -1,0 +1,5 @@
+recordType,indicatorCode,indicatorName,category,unit,description,countryCode,countryName,region,referenceDate,actualValue,previousValue,importance,scheduledAt,status,source
+COUNTRY,,,,,,JP,Japan,Asia,,,,,,,
+INDICATOR,CPI_JP,Japan Consumer Price Index,Inflation,%,Japan inflation indicator,,,,,,,,,,
+VALUE,CPI_JP,Japan Consumer Price Index,Inflation,%,Japan inflation indicator,JP,Japan,Asia,2026-04-01,2.8,2.6,HIGH,,,
+RELEASE,CPI_JP,Japan Consumer Price Index,Inflation,%,Japan inflation indicator,JP,Japan,Asia,,,,,2026-05-22T02:30:00,SCHEDULED,Statistics Bureau of Japan

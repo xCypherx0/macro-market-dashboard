@@ -1,0 +1,49 @@
+{
+  "countries": [
+    {
+      "countryCode": "CA",
+      "countryName": "Canada",
+      "region": "North America"
+    }
+  ],
+  "indicators": [
+    {
+      "indicatorCode": "RATE_CA",
+      "indicatorName": "Bank of Canada Policy Rate",
+      "category": "Monetary Policy",
+      "unit": "%",
+      "description": "Key interest rate set by the Bank of Canada"
+    }
+  ],
+  "values": [
+    {
+      "indicatorCode": "RATE_CA",
+      "indicatorName": "Bank of Canada Policy Rate",
+      "category": "Monetary Policy",
+      "unit": "%",
+      "description": "Key interest rate set by the Bank of Canada",
+      "countryCode": "CA",
+      "countryName": "Canada",
+      "region": "North America",
+      "referenceDate": "2026-04-16",
+      "actualValue": 4.25,
+      "previousValue": 4.50,
+      "importance": "HIGH"
+    }
+  ],
+  "releases": [
+    {
+      "indicatorCode": "RATE_CA",
+      "indicatorName": "Bank of Canada Policy Rate",
+      "category": "Monetary Policy",
+      "unit": "%",
+      "description": "Key interest rate set by the Bank of Canada",
+      "countryCode": "CA",
+      "countryName": "Canada",
+      "region": "North America",
+      "scheduledAt": "2026-06-03T17:00:00",
+      "status": "SCHEDULED",
+      "source": "Bank of Canada"
+    }
+  ]
+}

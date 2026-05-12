@@ -1,5 +1,7 @@
 package com.finmonitor.entity.model;
 
+import java.util.Objects;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -63,5 +65,31 @@ public class Indicator {
 
     public String getDescription() {
         return description;
+    }
+
+    public boolean updateMetadata(String name, String category, String unit, String description) {
+        boolean changed = false;
+
+        if (!Objects.equals(this.name, name)) {
+            this.name = name;
+            changed = true;
+        }
+
+        if (!Objects.equals(this.category, category)) {
+            this.category = category;
+            changed = true;
+        }
+
+        if (!Objects.equals(this.unit, unit)) {
+            this.unit = unit;
+            changed = true;
+        }
+
+        if (!Objects.equals(this.description, description)) {
+            this.description = description;
+            changed = true;
+        }
+
+        return changed;
     }
 }

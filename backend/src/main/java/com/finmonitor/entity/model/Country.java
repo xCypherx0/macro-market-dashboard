@@ -1,5 +1,7 @@
 package com.finmonitor.entity.model;
 
+import java.util.Objects;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -47,5 +49,21 @@ public class Country {
 
     public String getRegion() {
         return region;
+    }
+
+    public boolean updateDetails(String name, String region) {
+        boolean changed = false;
+
+        if (!Objects.equals(this.name, name)) {
+            this.name = name;
+            changed = true;
+        }
+
+        if (!Objects.equals(this.region, region)) {
+            this.region = region;
+            changed = true;
+        }
+
+        return changed;
     }
 }
