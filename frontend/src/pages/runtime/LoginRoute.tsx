@@ -38,37 +38,70 @@ export function LoginRoute() {
   return (
     <section className="login-page">
       <div className="login-card">
-        <p className="eyebrow">Вход</p>
-        <h1>FinMarket Monitor</h1>
-        <p>
-          Веб-клиент для курсового проекта по мониторингу CPI, PPI, ставок, GDP, PMI и календаря
-          макроэкономических публикаций.
-        </p>
-        <form className="form-grid" onSubmit={handleSubmit}>
-          <label className="field">
-            <span>Email</span>
-            <input
-              type="email"
-              placeholder="analyst@example.com"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-          </label>
-          <label className="field">
-            <span>Пароль</span>
-            <input
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          </label>
-          {errorMessage ? <p className="status-line status-line--error">{errorMessage}</p> : null}
-          <button className="primary-button" type="submit">
-            {isSubmitting ? "Выполняется вход..." : "Войти"}
-          </button>
-        </form>
-        <p className="muted">Demo-профиль: analyst@example.com / Password123!</p>
+        <div className="login-layout">
+          <aside className="login-hero">
+            <p className="eyebrow">FinMarket Monitor</p>
+            <h1 className="login-hero__title">Макроэкономическая платформа для ежедневного обзора мирового рынка</h1>
+            <p>
+              Интерфейс построен как единое аналитическое пространство: индикаторы, релизы, watchlist, сигналы и
+              импорт данных в одном приложении.
+            </p>
+
+            <div className="login-metrics">
+              <div className="login-metric">
+                <span className="micro-label">Signals</span>
+                <strong>CPI / PPI / PMI</strong>
+              </div>
+              <div className="login-metric">
+                <span className="micro-label">Tracking</span>
+                <strong>Calendar + watchlist</strong>
+              </div>
+              <div className="login-metric">
+                <span className="micro-label">Access</span>
+                <strong>User + admin roles</strong>
+              </div>
+              <div className="login-metric">
+                <span className="micro-label">Data</span>
+                <strong>CSV / JSON import</strong>
+              </div>
+            </div>
+          </aside>
+
+          <div className="login-form-panel">
+            <div>
+              <p className="eyebrow">Sign in</p>
+              <h1>Вход в рабочее пространство</h1>
+              <p className="muted">Используйте demo-учетную запись аналитика или администратора для проверки сценариев.</p>
+            </div>
+
+            <form className="form-grid" onSubmit={handleSubmit}>
+              <label className="field">
+                <span>Email</span>
+                <input
+                  type="email"
+                  placeholder="analyst@example.com"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </label>
+              <label className="field">
+                <span>Пароль</span>
+                <input
+                  type="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              </label>
+              {errorMessage ? <p className="status-line status-line--error">{errorMessage}</p> : null}
+              <button className="primary-button" type="submit">
+                {isSubmitting ? "Выполняется вход..." : "Войти"}
+              </button>
+            </form>
+
+            <p className="muted">Demo: analyst@example.com / Password123! или admin@example.com / Admin123!</p>
+          </div>
+        </div>
       </div>
     </section>
   );

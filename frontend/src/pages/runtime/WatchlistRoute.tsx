@@ -37,40 +37,59 @@ export function WatchlistRoute() {
   return (
     <section className="page-grid">
       <div className="hero-card">
-        <p className="eyebrow">Watchlist</p>
-        <h2>Отслеживаемые индикаторы</h2>
-        <p>Пользовательский список для быстрых переходов к ключевым макроэкономическим показателям.</p>
-        {errorMessage ? <p className="status-line status-line--error">{errorMessage}</p> : null}
+        <div className="hero-layout">
+          <div>
+            <p className="eyebrow">Analyst workspace</p>
+            <h2>Список индикаторов для ежедневного контроля</h2>
+            <p>
+              Watchlist нужен для быстрых переходов к ключевым сериям, по которым вы регулярно следите за релизами,
+              динамикой и потенциальными сигналами.
+            </p>
+            {errorMessage ? <p className="status-line status-line--error">{errorMessage}</p> : null}
+          </div>
+
+          <aside className="hero-side">
+            <span className="sidebar-card__eyebrow">Focus list</span>
+            <strong>{watchlistRows.length} активных позиций</strong>
+            <p>Идеальный рабочий набор для CPI, ставок, GDP, PMI и других показателей с высокой значимостью.</p>
+          </aside>
+        </div>
       </div>
 
       <section className="panel">
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Код</th>
-              <th>Название</th>
-              <th>Действие</th>
-            </tr>
-          </thead>
-          <tbody>
-            {watchlistRows.map((row) => (
-              <tr key={row.id}>
-                <td>{row.indicatorCode}</td>
-                <td>{row.indicatorName}</td>
-                <td>
-                  <Link to={`/indicators/${row.indicatorId}`}>Открыть карточку</Link>
-                </td>
-              </tr>
-            ))}
-            {!watchlistRows.length && !isLoading ? (
-              <tr>
-                <td colSpan={3} className="empty-state">
-                  Watchlist пока пуст.
-                </td>
-              </tr>
-            ) : null}
-          </tbody>
-        </table>
+        <div className="panel-header">
+          <div>
+            <p className="eyebrow">Pinned series</p>
+            <h3>Отмеченные макросерии</h3>
+            <p>Открывайте карточку индикатора прямо из персонального списка.</p>
+          </div>
+        </div>
+
+        <div className="watchlist-list">
+          {watchlistRows.map((row) => (
+            <article key={row.id} className="watchlist-item">
+              <div className="watchlist-item__top">
+                <div>
+                  <span className="list-card__label">{row.indicatorCode}</span>
+                  <h3>{row.indicatorName}</h3>
+                  <p>Сохранено в персональном рабочем списке аналитика.</p>
+                </div>
+
+                <Link className="primary-button" to={`/indicators/${row.indicatorId}`}>
+                  Открыть карточку
+                </Link>
+              </div>
+            </article>
+          ))}
+
+          {!watchlistRows.length && !isLoading ? (
+            <div className="empty-panel">
+              <p className="empty-state">
+                Watchlist пока пуст. Добавьте индикаторы из каталога или из карточки конкретной серии.
+              </p>
+            </div>
+          ) : null}
+        </div>
       </section>
     </section>
   );

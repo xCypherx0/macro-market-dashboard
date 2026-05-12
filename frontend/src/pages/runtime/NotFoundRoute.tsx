@@ -4,12 +4,24 @@ export function NotFoundRoute() {
   return (
     <section className="login-page">
       <div className="login-card">
-        <p className="eyebrow">404</p>
-        <h1>Страница не найдена</h1>
-        <p>Маршрут отсутствует или еще не реализован.</p>
-        <Link className="primary-button" to="/dashboard">
-          Вернуться на дашборд
-        </Link>
+        <div className="login-layout">
+          <aside className="login-hero">
+            <p className="eyebrow">404</p>
+            <h1 className="login-hero__title">Маршрут не найден</h1>
+            <p>Эта страница отсутствует или еще не реализована в текущем срезе платформы.</p>
+          </aside>
+
+          <div className="login-form-panel">
+            <p className="eyebrow">Navigation</p>
+            <h1 className="not-found-title">Вернитесь в рабочее пространство</h1>
+            <p className="muted">Основной маршрут для проверки проекта начинается с дашборда.</p>
+            <div className="inline-actions">
+              <Link className="primary-button" to="/dashboard">
+                Перейти на дашборд
+              </Link>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

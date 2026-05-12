@@ -2,6 +2,16 @@ import { useEffect, useState } from "react";
 
 import { getUpcomingReleases, type ReleaseEvent } from "../../shared/api/finmonitorApi";
 
+function formatDateTime(value: string) {
+  return new Date(value).toLocaleString("ru-RU", {
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export function CalendarRoute() {
   const [calendarRows, setCalendarRows] = useState<ReleaseEvent[]>([]);
   const [errorMessage, setErrorMessage] = useState("");
@@ -28,40 +38,58 @@ export function CalendarRoute() {
   return (
     <section className="page-grid">
       <div className="hero-card">
-        <p className="eyebrow">Календарь</p>
-        <h2>Плановые публикации</h2>
-        <p>Страница показывает релизы по датам, странам и индикаторам на ближайшие две недели.</p>
-        {errorMessage ? <p className="status-line status-line--error">{errorMessage}</p> : null}
+        <div className="hero-layout">
+          <div>
+            <p className="eyebrow">Macro calendar</p>
+            <h2>План публикаций на ближайшие две недели</h2>
+            <p>
+              Календарь позволяет заранее видеть важные релизы и быстро оценивать, где сосредоточены потенциальные
+              рыночные движения.
+            </p>
+            {errorMessage ? <p className="status-line status-line--error">{errorMessage}</p> : null}
+          </div>
+
+          <aside className="hero-side">
+            <span className="sidebar-card__eyebrow">Coverage</span>
+            <strong>{calendarRows.length} событий в окне</strong>
+            <p>Используйте календарь как слой тайминга поверх карточек индикаторов и пользовательских алертов.</p>
+          </aside>
+        </div>
       </div>
 
       <section className="panel">
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Дата</th>
-              <th>Страна</th>
-              <th>Индикатор</th>
-              <th>Статус</th>
-            </tr>
-          </thead>
-          <tbody>
-            {calendarRows.map((row) => (
-              <tr key={row.id}>
-                <td>{new Date(row.scheduledAt).toLocaleString("ru-RU")}</td>
-                <td>{row.countryCode}</td>
-                <td>{row.indicatorName}</td>
-                <td>{row.status}</td>
-              </tr>
-            ))}
-            {!calendarRows.length && !isLoading ? (
-              <tr>
-                <td colSpan={4} className="empty-state">
-                  Ближайшие релизы отсутствуют.
-                </td>
-              </tr>
-            ) : null}
-          </tbody>
-        </table>
+        <div className="panel-header">
+          <div>
+            <p className="eyebrow">Release flow</p>
+            <h3>События по порядку времени</h3>
+            <p>Упорядоченный список будущих публикаций по странам и макросериям.</p>
+          </div>
+        </div>
+
+        <div className="calendar-list">
+          {calendarRows.map((row) => (
+            <article key={row.id} className="event-card">
+              <div className="event-card__top">
+                <div>
+                  <span className="list-card__label">{row.countryCode}</span>
+                  <h3>{row.indicatorName}</h3>
+                  <p>{formatDateTime(row.scheduledAt)}</p>
+                </div>
+                <span className="status-badge status-badge--scheduled">{row.status}</span>
+              </div>
+              <div className="event-card__meta">
+                <span className="pill">{row.indicatorCode}</span>
+                <span className="pill">{row.countryCode}</span>
+              </div>
+            </article>
+          ))}
+
+          {!calendarRows.length && !isLoading ? (
+            <div className="empty-panel">
+              <p className="empty-state">В выбранном окне пока нет запланированных релизов.</p>
+            </div>
+          ) : null}
+        </div>
       </section>
     </section>
   );
