@@ -3,6 +3,10 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/finmonitor}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:postgres}
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
   jpa:
     hibernate:
       ddl-auto: none
@@ -17,3 +21,12 @@ spring:
 
 server:
   port: ${APP_PORT:8080}
+
+app:
+  bootstrap-users: ${APP_BOOTSTRAP_USERS:false}
+  analyst-email: ${APP_BOOTSTRAP_ANALYST_EMAIL:analyst@example.com}
+  analyst-password: ${APP_BOOTSTRAP_ANALYST_PASSWORD:Password123!}
+  analyst-display-name: ${APP_BOOTSTRAP_ANALYST_NAME:Market Analyst}
+  admin-email: ${APP_BOOTSTRAP_ADMIN_EMAIL:admin@example.com}
+  admin-password: ${APP_BOOTSTRAP_ADMIN_PASSWORD:Admin123!}
+  admin-display-name: ${APP_BOOTSTRAP_ADMIN_NAME:System Administrator}
