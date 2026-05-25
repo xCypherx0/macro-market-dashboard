@@ -3,6 +3,7 @@ package com.finmonitor.mediator.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -105,5 +106,23 @@ class WatchlistServiceImplTest {
         assertThatThrownBy(() -> watchlistService.addIndicator(1L, 2L))
             .isInstanceOf(EntityNotFoundException.class)
             .hasMessage("Indicator not found");
+    }
+
+    @Test
+    void shouldRemoveExistingIndicator() {
+        when(watchlistItemRepository.existsByUserIdAndIndicatorId(1L, 2L)).thenReturn(true);
+
+        watchlistService.removeIndicator(1L, 2L);
+
+        verify(watchlistItemRepository).deleteByUserIdAndIndicatorId(1L, 2L);
+    }
+
+    @Test
+    void shouldSkipRemoveWhenIndicatorMissing() {
+        when(watchlistItemRepository.existsByUserIdAndIndicatorId(1L, 2L)).thenReturn(false);
+
+        watchlistService.removeIndicator(1L, 2L);
+
+        verify(watchlistItemRepository, times(0)).deleteByUserIdAndIndicatorId(any(), any());
     }
 }

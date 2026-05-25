@@ -58,4 +58,13 @@ public class WatchlistServiceImpl implements IWatchlistService {
 
         watchlistItemRepository.save(new WatchlistItem(user, indicator));
     }
+
+    @Override
+    public void removeIndicator(Long userId, Long indicatorId) {
+        if (!watchlistItemRepository.existsByUserIdAndIndicatorId(userId, indicatorId)) {
+            return;
+        }
+
+        watchlistItemRepository.deleteByUserIdAndIndicatorId(userId, indicatorId);
+    }
 }

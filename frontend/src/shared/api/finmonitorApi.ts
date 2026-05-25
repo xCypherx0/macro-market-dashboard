@@ -101,6 +101,12 @@ export function addWatchlistIndicator(userId: number, indicatorId: number) {
   });
 }
 
+export function removeWatchlistIndicator(userId: number, indicatorId: number) {
+  return fetchJson<void>(`/api/v1/watchlists/users/${userId}/items/${indicatorId}`, {
+    method: "DELETE",
+  });
+}
+
 export function getAlertRules(userId: number) {
   return fetchJson<AlertRule[]>(`/api/v1/alerts/users/${userId}`);
 }

@@ -72,12 +72,6 @@ export function IndicatorsRoute() {
             </p>
             {errorMessage ? <p className="status-line status-line--error">{errorMessage}</p> : null}
           </div>
-
-          <aside className="hero-side hero-side--compact">
-            <span className="sidebar-card__eyebrow">Coverage snapshot</span>
-            <strong>{rows.length} серий в каталоге</strong>
-            <p>Карточки ниже служат входом в детальную историю значений, релизы и watchlist-сценарии.</p>
-          </aside>
         </div>
       </div>
 
@@ -108,15 +102,9 @@ export function IndicatorsRoute() {
               публикаций.
             </p>
 
-            <div className="metric-inline-row">
-              <div className="metric-inline">
-                <span>Категория</span>
-                <strong>{row.category}</strong>
-              </div>
-              <div className="metric-inline">
-                <span>Ед. изм.</span>
-                <strong>{row.unit}</strong>
-              </div>
+            <div className="list-card__meta list-card__meta--minimal">
+              <span className="pill pill--compact">{row.category}</span>
+              <span className="pill pill--compact">{row.unit}</span>
             </div>
 
             <div className="card-actions">

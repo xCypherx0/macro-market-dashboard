@@ -10,4 +10,6 @@ public interface WatchlistItemRepository extends JpaRepository<WatchlistItem, Lo
     List<WatchlistItem> findByUserId(Long userId);
 
     boolean existsByUserIdAndIndicatorId(Long userId, Long indicatorId);
+
+    void deleteByUserIdAndIndicatorId(Long userId, Long indicatorId);
 }

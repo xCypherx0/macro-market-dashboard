@@ -86,15 +86,6 @@ export function MainShell({ children }: MainShellProps) {
         <div className="brand">
           <span className="brand-kicker">FinMarket</span>
           <strong>Monitor</strong>
-          <p className="brand-copy">
-            Платформа для мониторинга макроэкономических индикаторов, календаря публикаций и аналитических сигналов.
-          </p>
-        </div>
-
-        <div className="sidebar-card">
-          <span className="sidebar-card__eyebrow">Workspace</span>
-          <strong>{getRoleLabel(session?.role)}</strong>
-          <p>Текущий режим ориентирован на ежедневный обзор рынка и быструю навигацию по важным данным.</p>
         </div>
 
         <nav className="nav">
@@ -107,14 +98,9 @@ export function MainShell({ children }: MainShellProps) {
                 className={({ isActive }) => (isActive ? "nav-link nav-link--active" : "nav-link")}
               >
                 <span className="nav-link__label">{item.label}</span>
-                <span className="nav-link__hint">{item.to.replace("/", "") || "home"}</span>
               </NavLink>
             ))}
         </nav>
-
-        <div className="sidebar-footer">
-          <span className="pill pill--ghost">Realtime macro desk</span>
-        </div>
       </aside>
 
       <main className="content">

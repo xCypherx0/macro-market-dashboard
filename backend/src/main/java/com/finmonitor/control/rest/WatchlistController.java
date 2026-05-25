@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.finmonitor.control.dto.WatchlistEntryResponse;
 import com.finmonitor.mediator.api.IWatchlistService;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,5 +29,10 @@ public class WatchlistController {
     @PostMapping("/users/{userId}/items/{indicatorId}")
     public void addIndicator(@PathVariable Long userId, @PathVariable Long indicatorId) {
         watchlistService.addIndicator(userId, indicatorId);
+    }
+
+    @DeleteMapping("/users/{userId}/items/{indicatorId}")
+    public void removeIndicator(@PathVariable Long userId, @PathVariable Long indicatorId) {
+        watchlistService.removeIndicator(userId, indicatorId);
     }
 }

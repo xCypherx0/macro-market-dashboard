@@ -1,13 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { getWatchlist, type WatchlistEntry } from "../../shared/api/finmonitorApi";
+import {
+  getWatchlist,
+  removeWatchlistIndicator,
+  type WatchlistEntry,
+} from "../../shared/api/finmonitorApi";
 import { useAuth } from "../../shared/auth/AuthContext";
 
 export function WatchlistRoute() {
   const { session } = useAuth();
   const [watchlistRows, setWatchlistRows] = useState<WatchlistEntry[]>([]);
   const [errorMessage, setErrorMessage] = useState("");
+  const [actionMessage, setActionMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -20,6 +25,7 @@ export function WatchlistRoute() {
     async function loadWatchlist() {
       setIsLoading(true);
       setErrorMessage("");
+      setActionMessage("");
 
       try {
         setWatchlistRows(await getWatchlist(userId));
@@ -34,6 +40,24 @@ export function WatchlistRoute() {
     void loadWatchlist();
   }, [session]);
 
+  async function handleRemove(indicatorId: number) {
+    if (!session) {
+      return;
+    }
+
+    setErrorMessage("");
+    setActionMessage("");
+
+    try {
+      await removeWatchlistIndicator(session.userId, indicatorId);
+      setWatchlistRows((current) => current.filter((row) => row.indicatorId !== indicatorId));
+      setActionMessage("Карточка удалена из watchlist.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Не удалось удалить карточку из watchlist";
+      setErrorMessage(message);
+    }
+  }
+
   return (
     <section className="page-grid">
       <div className="hero-card">
@@ -42,10 +66,11 @@ export function WatchlistRoute() {
             <p className="eyebrow">Analyst workspace</p>
             <h2>Список индикаторов для ежедневного контроля</h2>
             <p>
-              Watchlist нужен для быстрых переходов к ключевым сериям, по которым вы регулярно следите за релизами,
-              динамикой и потенциальными сигналами.
+              Watchlist нужен для быстрых переходов к ключевым сериям, по которым вы регулярно
+              следите за релизами, динамикой и потенциальными сигналами.
             </p>
             {errorMessage ? <p className="status-line status-line--error">{errorMessage}</p> : null}
+            {actionMessage ? <p className="status-line">{actionMessage}</p> : null}
           </div>
 
           <aside className="hero-side">
@@ -75,9 +100,18 @@ export function WatchlistRoute() {
                   <p>Сохранено в персональном рабочем списке аналитика.</p>
                 </div>
 
-                <Link className="primary-button" to={`/indicators/${row.indicatorId}`}>
-                  Открыть карточку
-                </Link>
+                <div className="inline-actions">
+                  <Link className="primary-button" to={`/indicators/${row.indicatorId}`}>
+                    Открыть карточку
+                  </Link>
+                  <button
+                    className="secondary-button secondary-button--dark"
+                    type="button"
+                    onClick={() => void handleRemove(row.indicatorId)}
+                  >
+                    Удалить
+                  </button>
+                </div>
               </div>
             </article>
           ))}

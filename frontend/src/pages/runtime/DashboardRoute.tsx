@@ -1,16 +1,29 @@
+import { Link } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 
 import {
   getHealth,
+  getIndicatorDetails,
   getIndicators,
   getUpcomingReleases,
   getWatchlist,
+  type IndicatorDetails,
   type IndicatorSummary,
   type ReleaseEvent,
   type WatchlistEntry,
 } from "../../shared/api/finmonitorApi";
 import { useAuth } from "../../shared/auth/AuthContext";
 import { BarsTrendChart, Sparkline, type ChartPoint } from "../../shared/components/charts";
+
+type IndicatorSnapshot = {
+  id: number;
+  code: string;
+  name: string;
+  category: string;
+  latestValue: number | null;
+  previousValue: number | null;
+  chartValues: number[];
+};
 
 function formatDateTime(value: string) {
   return new Date(value).toLocaleString("ru-RU", {
@@ -19,6 +32,16 @@ function formatDateTime(value: string) {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+function formatDelta(current: number | null, previous: number | null) {
+  if (current === null || previous === null) {
+    return "Нет прошлой точки";
+  }
+
+  const diff = Number((current - previous).toFixed(2));
+  const sign = diff > 0 ? "+" : "";
+  return `${sign}${diff} к пред. релизу`;
 }
 
 function getGroupedReleaseCounts(releases: ReleaseEvent[]): ChartPoint[] {
@@ -47,11 +70,44 @@ function getCategoryMix(indicators: IndicatorSummary[]): ChartPoint[] {
     .sort((left, right) => right.value - left.value);
 }
 
+function toSnapshot(indicator: IndicatorDetails): IndicatorSnapshot {
+  const latest = indicator.history[indicator.history.length - 1] ?? null;
+
+  return {
+    id: indicator.id,
+    code: indicator.code,
+    name: indicator.name,
+    category: indicator.category,
+    latestValue: latest?.actualValue ?? null,
+    previousValue: latest?.previousValue ?? null,
+    chartValues: indicator.history.map((point) => point.actualValue),
+  };
+}
+
+function getSnapshotColor(category: string) {
+  const normalized = category.toLowerCase();
+
+  if (normalized.includes("inflation")) {
+    return "#9d5cff";
+  }
+
+  if (normalized.includes("monetary")) {
+    return "#2fd6ff";
+  }
+
+  if (normalized.includes("growth")) {
+    return "#5f8cff";
+  }
+
+  return "#3ddc97";
+}
+
 export function DashboardRoute() {
   const { session } = useAuth();
   const [releases, setReleases] = useState<ReleaseEvent[]>([]);
   const [indicators, setIndicators] = useState<IndicatorSummary[]>([]);
   const [watchlist, setWatchlist] = useState<WatchlistEntry[]>([]);
+  const [snapshots, setSnapshots] = useState<IndicatorSnapshot[]>([]);
   const [healthStatus, setHealthStatus] = useState("UNKNOWN");
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -79,6 +135,14 @@ export function DashboardRoute() {
         setIndicators(indicatorRows);
         setReleases(upcomingReleases);
         setWatchlist(watchlistRows);
+
+        const sourceIds =
+          watchlistRows.length > 0
+            ? watchlistRows.slice(0, 4).map((item) => item.indicatorId)
+            : indicatorRows.slice(0, 4).map((item) => item.id);
+
+        const details = await Promise.all(sourceIds.map((indicatorId) => getIndicatorDetails(indicatorId)));
+        setSnapshots(details.map(toSnapshot));
       } catch (error) {
         const message = error instanceof Error ? error.message : "Не удалось загрузить дашборд";
         setErrorMessage(message);
@@ -92,53 +156,18 @@ export function DashboardRoute() {
 
   const releasePulse = useMemo(() => getGroupedReleaseCounts(releases), [releases]);
   const categoryMix = useMemo(() => getCategoryMix(indicators), [indicators]);
-  const sparkReleases = releasePulse.map((point) => point.value);
-  const sparkCategory = categoryMix.map((point) => point.value);
-  const sparkWatchlist = watchlist.map((entry, index) => entry.indicatorCode.length + index);
-  const sparkHealth = [0, 0.4, 0.7, healthStatus === "UP" ? 1 : 0.2];
   const nextRelease = releases[0];
-
-  const metrics = [
-    {
-      label: "Indicator coverage",
-      value: String(indicators.length),
-      note: "Сколько серий уже собрано в рабочем каталоге платформы.",
-      values: sparkCategory.length ? sparkCategory : [1, 2, 3, 4],
-      accent: "#6a7dff",
-    },
-    {
-      label: "Release pulse",
-      value: String(releases.length),
-      note: "Количество публикаций в ближайшем недельном окне.",
-      values: sparkReleases.length ? sparkReleases : [1, 2, 1, 3],
-      accent: "#2fd6ff",
-    },
-    {
-      label: "Watchlist focus",
-      value: String(watchlist.length),
-      note: "Персональные серии, закрепленные для ежедневного контроля.",
-      values: sparkWatchlist.length ? sparkWatchlist : [2, 3, 5, 4],
-      accent: "#9d5cff",
-    },
-    {
-      label: "System health",
-      value: healthStatus,
-      note: "Текущее состояние backend и доступности клиентских данных.",
-      values: sparkHealth,
-      accent: "#3ddc97",
-    },
-  ];
 
   return (
     <section className="page-grid">
       <div className="hero-card hero-card--dark">
-        <div className="hero-layout hero-layout--dashboard">
+        <div className="hero-layout hero-layout--single">
           <div>
-            <p className="eyebrow">Insight studio</p>
-            <h2>Ключевые сигналы для макроаналитика</h2>
+            <p className="eyebrow">Market overview</p>
+            <h2>Ключевые серии и ближайшие макрособытия</h2>
             <p>
-              Дашборд собирает в одном пространстве состояние каталога, pulse ближайших релизов и персональный набор
-              серий, за которыми аналитик следит каждый день.
+              Дашборд теперь показывает не абстрактное состояние системы, а сами рабочие индикаторы: динамику по
+              сериям, плотность релизов и кликабельный watchlist аналитика.
             </p>
             <div className="status-row">
               <span className={healthStatus === "UP" ? "pill pill--success" : "pill pill--danger"}>
@@ -152,35 +181,40 @@ export function DashboardRoute() {
             </div>
             {errorMessage ? <p className="status-line status-line--error">{errorMessage}</p> : null}
           </div>
-
-          <aside className="hero-side hero-side--compact">
-            <span className="sidebar-card__eyebrow">Featured insight</span>
-            <strong>Что сейчас в фокусе</strong>
-            <ul>
-              <li>Инфляционные серии и ставки остаются главными триггерами для макроинтерпретации.</li>
-              <li>Недельный календарь удобно сверять с watchlist перед каждым рабочим днем.</li>
-              <li>Карточка индикатора теперь служит полноценной мини-панелью с графиком истории.</li>
-            </ul>
-          </aside>
         </div>
       </div>
 
       <div className="metrics-grid metrics-grid--dense">
-        {metrics.map((metric) => (
-          <article key={metric.label} className="kpi-card kpi-card--dark">
+        {snapshots.map((snapshot) => (
+          <Link key={snapshot.id} className="kpi-card kpi-card--dark kpi-card--interactive" to={`/indicators/${snapshot.id}`}>
             <div className="kpi-card__header">
-              <span>{metric.label}</span>
-              <strong>{metric.value}</strong>
+              <div>
+                <span>{snapshot.code}</span>
+                <strong>{snapshot.latestValue ?? "—"}</strong>
+              </div>
             </div>
-            <p>{metric.note}</p>
+            <p>{snapshot.name}</p>
+            <p className="kpi-card__subnote">{formatDelta(snapshot.latestValue, snapshot.previousValue)}</p>
             <Sparkline
               className="kpi-sparkline"
-              values={metric.values}
-              stroke={metric.accent}
-              fill={`${metric.accent}33`}
+              values={snapshot.chartValues.length ? snapshot.chartValues : [0, 0]}
+              stroke={getSnapshotColor(snapshot.category)}
+              fill={`${getSnapshotColor(snapshot.category)}33`}
             />
-          </article>
+          </Link>
         ))}
+
+        {!snapshots.length && !isLoading ? (
+          <article className="kpi-card kpi-card--dark">
+            <div className="kpi-card__header">
+              <div>
+                <span>Indicator feed</span>
+                <strong>—</strong>
+              </div>
+            </div>
+            <p>Мини-графики появятся после загрузки индикаторов в каталог.</p>
+          </article>
+        ) : null}
       </div>
 
       <div className="analytics-grid">
@@ -189,7 +223,7 @@ export function DashboardRoute() {
             <div>
               <p className="eyebrow">Release pulse</p>
               <h3>Интенсивность публикаций по дням</h3>
-              <p>Небольшой обзор того, насколько плотной будет ближайшая неделя по релизам.</p>
+              <p>Плотность ближайших релизов в недельном окне.</p>
             </div>
           </div>
           <BarsTrendChart points={releasePulse} color="#2fd6ff" />
@@ -198,9 +232,9 @@ export function DashboardRoute() {
         <section className="panel panel--dark">
           <div className="panel-header">
             <div>
-              <p className="eyebrow">Coverage map</p>
-              <h3>Распределение каталога по темам</h3>
-              <p>Показывает, где сейчас сосредоточено покрытие платформы по макрокатегориям.</p>
+              <p className="eyebrow">Coverage mix</p>
+              <h3>Покрытие по категориям</h3>
+              <p>Какие макротемы сейчас представлены в каталоге сильнее всего.</p>
             </div>
           </div>
           <BarsTrendChart points={categoryMix} color="#8b6dff" />
@@ -255,21 +289,21 @@ export function DashboardRoute() {
             <div>
               <p className="eyebrow">Watchlist desk</p>
               <h3>Приоритетные серии аналитика</h3>
-              <p>Список индикаторов, которые уже закреплены в рабочем watchlist.</p>
+              <p>Карточки ниже ведут сразу в детальный обзор соответствующего индикатора.</p>
             </div>
           </div>
 
           <div className="watchlist-list">
             {watchlist.map((entry) => (
-              <article key={entry.id} className="watchlist-item watchlist-item--dark">
+              <Link key={entry.id} className="watchlist-item watchlist-item--dark watchlist-item--interactive" to={`/indicators/${entry.indicatorId}`}>
                 <div className="watchlist-item__top">
                   <div>
                     <span className="list-card__label">{entry.indicatorCode}</span>
                     <h3>{entry.indicatorName}</h3>
-                    <p>Закреплено для быстрого перехода к карточке и контексту по релизам.</p>
+                    <p>Открыть карточку индикатора и посмотреть историю, релизы и текущее состояние серии.</p>
                   </div>
                 </div>
-              </article>
+              </Link>
             ))}
 
             {!watchlist.length && !isLoading ? (
