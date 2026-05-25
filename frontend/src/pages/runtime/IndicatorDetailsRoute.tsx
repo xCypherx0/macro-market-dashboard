@@ -4,6 +4,8 @@ import { Link, useParams } from "react-router-dom";
 import {
   addWatchlistIndicator,
   getIndicatorDetails,
+  getWatchlist,
+  removeWatchlistIndicator,
   type IndicatorDetails,
   type IndicatorHistoryPoint,
 } from "../../shared/api/finmonitorApi";
@@ -68,9 +70,11 @@ export function IndicatorDetailsRoute() {
   const { indicatorId } = useParams();
   const { session } = useAuth();
   const [indicator, setIndicator] = useState<IndicatorDetails | null>(null);
+  const [isInWatchlist, setIsInWatchlist] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [actionMessage, setActionMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [isUpdatingWatchlist, setIsUpdatingWatchlist] = useState(false);
 
   useEffect(() => {
     async function loadIndicatorDetails() {
@@ -85,7 +89,14 @@ export function IndicatorDetailsRoute() {
       setActionMessage("");
 
       try {
-        setIndicator(await getIndicatorDetails(Number(indicatorId)));
+        const numericIndicatorId = Number(indicatorId);
+        const [details, watchlistRows] = await Promise.all([
+          getIndicatorDetails(numericIndicatorId),
+          session ? getWatchlist(session.userId) : Promise.resolve([]),
+        ]);
+
+        setIndicator(details);
+        setIsInWatchlist(watchlistRows.some((row) => row.indicatorId === details.id));
       } catch (error) {
         const message = error instanceof Error ? error.message : "Не удалось загрузить карточку индикатора";
         setErrorMessage(message);
@@ -95,21 +106,32 @@ export function IndicatorDetailsRoute() {
     }
 
     void loadIndicatorDetails();
-  }, [indicatorId]);
+  }, [indicatorId, session]);
 
-  async function handleAddToWatchlist() {
+  async function handleWatchlistAction() {
     if (!session || !indicator) {
       return;
     }
 
     setActionMessage("");
+    setErrorMessage("");
+    setIsUpdatingWatchlist(true);
 
     try {
-      await addWatchlistIndicator(session.userId, indicator.id);
-      setActionMessage("Индикатор добавлен в watchlist.");
+      if (isInWatchlist) {
+        await removeWatchlistIndicator(session.userId, indicator.id);
+        setIsInWatchlist(false);
+        setActionMessage("Индикатор удален из watchlist.");
+      } else {
+        await addWatchlistIndicator(session.userId, indicator.id);
+        setIsInWatchlist(true);
+        setActionMessage("Индикатор добавлен в watchlist.");
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : "Не удалось обновить watchlist";
       setActionMessage(message);
+    } finally {
+      setIsUpdatingWatchlist(false);
     }
   }
 
@@ -142,8 +164,17 @@ export function IndicatorDetailsRoute() {
               <Link className="secondary-button secondary-button--dark" to="/indicators">
                 Вернуться в каталог
               </Link>
-              <button className="primary-button" type="button" onClick={handleAddToWatchlist} disabled={!indicator}>
-                Добавить в watchlist
+              <button
+                className="primary-button"
+                type="button"
+                onClick={handleWatchlistAction}
+                disabled={!indicator || isUpdatingWatchlist}
+              >
+                {isUpdatingWatchlist
+                  ? "Обновление..."
+                  : isInWatchlist
+                    ? "Удалить из watchlist"
+                    : "Добавить в watchlist"}
               </button>
             </div>
 
