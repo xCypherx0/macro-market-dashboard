@@ -9,6 +9,7 @@ import { DashboardRoute } from "../pages/runtime/DashboardRoute";
 import { IndicatorDetailsRoute } from "../pages/runtime/IndicatorDetailsRoute";
 import { IndicatorsRoute } from "../pages/runtime/IndicatorsRoute";
 import { LoginRoute } from "../pages/runtime/LoginRoute";
+import { MarketsRoute } from "../pages/runtime/MarketsRoute";
 import { NotFoundRoute } from "../pages/runtime/NotFoundRoute";
 import { WatchlistRoute } from "../pages/runtime/WatchlistRoute";
 
@@ -35,6 +36,7 @@ function App() {
           <Route element={<RequireAuth />}>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<DashboardRoute />} />
+            <Route path="/markets" element={<MarketsRoute />} />
             <Route path="/indicators" element={<IndicatorsRoute />} />
             <Route path="/indicators/:indicatorId" element={<IndicatorDetailsRoute />} />
             <Route path="/calendar" element={<CalendarRoute />} />

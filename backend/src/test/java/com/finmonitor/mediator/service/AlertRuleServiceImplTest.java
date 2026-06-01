@@ -3,6 +3,7 @@ package com.finmonitor.mediator.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -108,5 +109,44 @@ class AlertRuleServiceImplTest {
         assertThatThrownBy(() -> alertRuleService.create(3L, request))
             .isInstanceOf(EntityNotFoundException.class)
             .hasMessage("Indicator not found");
+    }
+
+    @Test
+    void shouldDeleteOwnAlertRule() {
+        User user = new User("analyst@example.com", "hash", "Analyst", UserRole.ROLE_USER);
+        ReflectionTestUtils.setField(user, "id", 3L);
+        Indicator indicator = new Indicator("CPI", "Consumer Price Index", "Inflation", "%", "Inflation gauge");
+        AlertRule alertRule = new AlertRule(user, indicator, "GREATER_THAN", new BigDecimal("3.5"), true);
+        ReflectionTestUtils.setField(alertRule, "id", 10L);
+
+        when(alertRuleRepository.findById(10L)).thenReturn(Optional.of(alertRule));
+
+        alertRuleService.delete(3L, 10L);
+
+        verify(alertRuleRepository).delete(alertRule);
+    }
+
+    @Test
+    void shouldFailToDeleteMissingAlertRule() {
+        when(alertRuleRepository.findById(10L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> alertRuleService.delete(3L, 10L))
+            .isInstanceOf(EntityNotFoundException.class)
+            .hasMessage("Alert rule not found");
+    }
+
+    @Test
+    void shouldFailToDeleteAnotherUsersAlertRule() {
+        User owner = new User("other@example.com", "hash", "Other", UserRole.ROLE_USER);
+        ReflectionTestUtils.setField(owner, "id", 7L);
+        Indicator indicator = new Indicator("CPI", "Consumer Price Index", "Inflation", "%", "Inflation gauge");
+        AlertRule alertRule = new AlertRule(owner, indicator, "GREATER_THAN", new BigDecimal("3.5"), true);
+        ReflectionTestUtils.setField(alertRule, "id", 10L);
+
+        when(alertRuleRepository.findById(10L)).thenReturn(Optional.of(alertRule));
+
+        assertThatThrownBy(() -> alertRuleService.delete(3L, 10L))
+            .isInstanceOf(EntityNotFoundException.class)
+            .hasMessage("Alert rule not found");
     }
 }

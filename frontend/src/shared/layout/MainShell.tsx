@@ -5,6 +5,7 @@ import { useAuth } from "../auth/AuthContext";
 
 const navItems = [
   { to: "/dashboard", label: "Дашборд" },
+  { to: "/markets", label: "Markets" },
   { to: "/indicators", label: "Индикаторы" },
   { to: "/calendar", label: "Календарь" },
   { to: "/watchlist", label: "Watchlist" },
@@ -16,7 +17,12 @@ const pageTitles: Record<string, { eyebrow: string; title: string; subtitle: str
   "/dashboard": {
     eyebrow: "Market overview",
     title: "Мониторинг макроэкономических сигналов",
-    subtitle: "Единый экран для CPI, PPI, ставок, PMI, GDP и календаря публикаций.",
+    subtitle: "Единый экран для CPI, PPI, ставок, PMI, GDP, рыночных прокси и календаря публикаций.",
+  },
+  "/markets": {
+    eyebrow: "Market layer",
+    title: "Рыночные прокси и TradingView",
+    subtitle: "Готовые графики по денежным, товарным и индексным сериям как дополнительный рыночный слой.",
   },
   "/indicators": {
     eyebrow: "Research hub",
@@ -51,10 +57,10 @@ type MainShellProps = {
 
 function getRoleLabel(role?: string) {
   if (role === "ROLE_ADMIN") {
-    return "Data Administrator";
+    return "Администратор";
   }
 
-  return "Market Analyst";
+  return "Аналитик";
 }
 
 export function MainShell({ children }: MainShellProps) {
@@ -82,13 +88,13 @@ export function MainShell({ children }: MainShellProps) {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
-        <div className="brand">
+      <header className="app-header">
+        <div className="app-header__brand">
           <span className="brand-kicker">FinMarket</span>
           <strong>Monitor</strong>
         </div>
 
-        <nav className="nav">
+        <nav className="app-header__nav">
           {navItems
             .filter((item) => !item.adminOnly || session?.role === "ROLE_ADMIN")
             .map((item) => (
@@ -101,28 +107,28 @@ export function MainShell({ children }: MainShellProps) {
               </NavLink>
             ))}
         </nav>
-      </aside>
+
+        <div className="app-header__actions">
+          {session ? (
+            <div className="app-header__identity">
+              <span className="app-header__name">{session.displayName}</span>
+              <span className="app-header__role">{getRoleLabel(session.role)}</span>
+            </div>
+          ) : null}
+          <button className="secondary-button secondary-button--dark" type="button" onClick={handleSignOut}>
+            Выйти
+          </button>
+        </div>
+      </header>
 
       <main className="content">
-        <header className="topbar">
+        <section className="topbar">
           <div className="topbar-copy">
             <p className="eyebrow">{view.eyebrow}</p>
             <h1>{view.title}</h1>
             <p className="topbar-subtitle">{view.subtitle}</p>
           </div>
-
-          <div className="topbar-actions">
-            <div className="topbar-meta">
-              <span className="pill pill--dark">React client</span>
-              <span className="pill pill--dark">PCMEF</span>
-              <span className="pill pill--accent">{getRoleLabel(session?.role)}</span>
-              {session ? <span className="pill pill--dark">{session.displayName}</span> : null}
-            </div>
-            <button className="secondary-button secondary-button--dark" type="button" onClick={handleSignOut}>
-              Выйти
-            </button>
-          </div>
-        </header>
+        </section>
 
         <div className="page-body">{children ?? <Outlet />}</div>
       </main>

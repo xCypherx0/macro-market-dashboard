@@ -1,7 +1,9 @@
 package com.finmonitor.mediator.service;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Stream;
 
 import com.finmonitor.control.dto.ReleaseEventResponse;
 import com.finmonitor.entity.model.ReleaseEvent;
@@ -15,9 +17,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReleaseCalendarServiceImpl implements IReleaseCalendarService {
 
     private final ReleaseEventRepository releaseEventRepository;
+    private final ExpectedWorldBankReleaseService expectedWorldBankReleaseService;
 
-    public ReleaseCalendarServiceImpl(ReleaseEventRepository releaseEventRepository) {
+    public ReleaseCalendarServiceImpl(
+        ReleaseEventRepository releaseEventRepository,
+        ExpectedWorldBankReleaseService expectedWorldBankReleaseService
+    ) {
         this.releaseEventRepository = releaseEventRepository;
+        this.expectedWorldBankReleaseService = expectedWorldBankReleaseService;
     }
 
     @Override
@@ -25,8 +32,12 @@ public class ReleaseCalendarServiceImpl implements IReleaseCalendarService {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime to = now.plusDays(days);
 
-        return releaseEventRepository.findByScheduledAtBetweenOrderByScheduledAtAsc(now, to).stream()
-            .map(this::toResponse)
+        return Stream.concat(
+                releaseEventRepository.findByScheduledAtBetweenOrderByScheduledAtAsc(now, to).stream()
+                    .map(this::toResponse),
+                expectedWorldBankReleaseService.findUpcoming(days).stream()
+            )
+            .sorted(Comparator.comparing(ReleaseEventResponse::scheduledAt))
             .toList();
     }
 

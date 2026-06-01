@@ -56,6 +56,13 @@ export type AlertRule = {
   enabled: boolean;
 };
 
+export type CreateAlertRuleRequest = {
+  indicatorId: number;
+  conditionType: "GREATER_THAN" | "LESS_THAN";
+  thresholdValue: number;
+  enabled: boolean;
+};
+
 export type ImportResult = {
   fileName: string;
   createdRecords: number;
@@ -111,6 +118,19 @@ export function getAlertRules(userId: number) {
   return fetchJson<AlertRule[]>(`/api/v1/alerts/users/${userId}`);
 }
 
+export function createAlertRule(userId: number, request: CreateAlertRuleRequest) {
+  return fetchJson<AlertRule>(`/api/v1/alerts/users/${userId}`, {
+    method: "POST",
+    body: JSON.stringify(request),
+  });
+}
+
+export function deleteAlertRule(userId: number, alertRuleId: number) {
+  return fetchJson<void>(`/api/v1/alerts/users/${userId}/${alertRuleId}`, {
+    method: "DELETE",
+  });
+}
+
 export function uploadImportFile(file: File) {
   const formData = new FormData();
   formData.append("file", file);
@@ -118,5 +138,16 @@ export function uploadImportFile(file: File) {
   return fetchJson<ImportResult>("/api/v1/admin/imports", {
     method: "POST",
     body: formData,
+  });
+}
+
+export function importWorldBankData(countries = "US,JP,CN,GB", fromYear = 2018) {
+  const params = new URLSearchParams({
+    countries,
+    fromYear: String(fromYear),
+  });
+
+  return fetchJson<ImportResult>(`/api/v1/admin/imports/world-bank?${params.toString()}`, {
+    method: "POST",
   });
 }

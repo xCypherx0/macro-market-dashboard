@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
 
-import { uploadImportFile } from "../../shared/api/finmonitorApi";
+import { importWorldBankData, uploadImportFile } from "../../shared/api/finmonitorApi";
 import { useAuth } from "../../shared/auth/AuthContext";
 
 export function AdminImportRoute() {
@@ -8,6 +8,7 @@ export function AdminImportRoute() {
   const [file, setFile] = useState<File | null>(null);
   const [statusMessage, setStatusMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isImportingWorldBank, setIsImportingWorldBank] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,6 +34,23 @@ export function AdminImportRoute() {
     }
   }
 
+  async function handleWorldBankImport() {
+    setIsImportingWorldBank(true);
+    setStatusMessage("");
+
+    try {
+      const result = await importWorldBankData();
+      setStatusMessage(
+        `World Bank импорт завершен: status=${result.status}, created=${result.createdRecords}, updated=${result.updatedRecords}.`,
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Не удалось выполнить импорт из World Bank";
+      setStatusMessage(message);
+    } finally {
+      setIsImportingWorldBank(false);
+    }
+  }
+
   if (session?.role !== "ROLE_ADMIN") {
     return (
       <section className="page-grid">
@@ -51,19 +69,19 @@ export function AdminImportRoute() {
         <div className="hero-layout">
           <div>
             <p className="eyebrow">Admin data ops</p>
-            <h2>Загрузка CSV и JSON в аналитическую платформу</h2>
+            <h2>Загрузка CSV, JSON и данных World Bank в аналитическую платформу</h2>
             <p>
-              Эта зона отвечает за обновление стран, индикаторов, исторических значений и будущих релизов. Через нее
-              можно быстро восстановить или дополнить рабочую базу данных проекта.
+              Эта зона отвечает за обновление стран, индикаторов и исторических значений. Можно
+              загрузить локальный файл или выполнить живой импорт из World Bank API.
             </p>
           </div>
 
           <aside className="upload-note">
-            <span className="sidebar-card__eyebrow">File format</span>
-            <strong>Поддерживаются CSV и JSON</strong>
+            <span className="sidebar-card__eyebrow">Sources</span>
+            <strong>CSV, JSON, World Bank API</strong>
             <p>
-              Формат описан в <code>docs/05-core-implementation/import-format.md</code>, а sample-файлы лежат в{" "}
-              <code>docs/05-core-implementation/samples/</code>.
+              Файловый импорт подходит для полностью контролируемых демо-данных, а World Bank API
+              дает реальный внешний источник макроэкономических рядов.
             </p>
           </aside>
         </div>
@@ -74,7 +92,7 @@ export function AdminImportRoute() {
           <div>
             <p className="eyebrow">Import job</p>
             <h3>Выполнить загрузку</h3>
-            <p>Выберите файл и отправьте его в backend для обновления данных.</p>
+            <p>Выберите нужный источник и отправьте данные в backend для обновления рабочей базы.</p>
           </div>
         </div>
 
@@ -94,6 +112,14 @@ export function AdminImportRoute() {
           <div className="inline-actions">
             <button className="primary-button" type="submit">
               {isSubmitting ? "Загрузка..." : "Загрузить файл"}
+            </button>
+            <button
+              className="secondary-button secondary-button--dark"
+              type="button"
+              onClick={() => void handleWorldBankImport()}
+              disabled={isImportingWorldBank}
+            >
+              {isImportingWorldBank ? "Импорт..." : "Импортировать World Bank"}
             </button>
           </div>
         </form>

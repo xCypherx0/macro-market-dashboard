@@ -10,4 +10,6 @@ public interface IAlertRuleService {
     List<AlertRuleResponse> findByUserId(Long userId);
 
     AlertRuleResponse create(Long userId, AlertRuleRequest request);
+
+    void delete(Long userId, Long alertRuleId);
 }

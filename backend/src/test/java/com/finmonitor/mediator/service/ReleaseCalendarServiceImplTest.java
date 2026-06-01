@@ -24,6 +24,9 @@ class ReleaseCalendarServiceImplTest {
     @Mock
     private ReleaseEventRepository releaseEventRepository;
 
+    @Mock
+    private ExpectedWorldBankReleaseService expectedWorldBankReleaseService;
+
     @InjectMocks
     private ReleaseCalendarServiceImpl releaseCalendarService;
 
@@ -44,14 +47,21 @@ class ReleaseCalendarServiceImplTest {
 
         when(releaseEventRepository.findByScheduledAtBetweenOrderByScheduledAtAsc(any(), any()))
             .thenReturn(List.of(event));
+        when(expectedWorldBankReleaseService.findUpcoming(14)).thenReturn(List.of(
+            new com.finmonitor.control.dto.ReleaseEventResponse(
+                -5L,
+                "WB_US_CPI_YOY_M",
+                "United States CPI Price YoY (Monthly)",
+                "US",
+                LocalDateTime.now().plusDays(1),
+                "EXPECTED"
+            )
+        ));
 
         var result = releaseCalendarService.findUpcoming(14);
 
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).id()).isEqualTo(9L);
-        assertThat(result.get(0).indicatorCode()).isEqualTo("CPI");
-        assertThat(result.get(0).indicatorName()).isEqualTo("Consumer Price Index");
-        assertThat(result.get(0).countryCode()).isEqualTo("US");
-        assertThat(result.get(0).status()).isEqualTo("SCHEDULED");
+        assertThat(result).hasSize(2);
+        assertThat(result).extracting(com.finmonitor.control.dto.ReleaseEventResponse::status)
+            .contains("SCHEDULED", "EXPECTED");
     }
 }

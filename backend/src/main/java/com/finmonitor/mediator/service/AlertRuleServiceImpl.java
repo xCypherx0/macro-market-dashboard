@@ -59,6 +59,18 @@ public class AlertRuleServiceImpl implements IAlertRuleService {
         return toResponse(alertRuleRepository.save(alertRule));
     }
 
+    @Override
+    public void delete(Long userId, Long alertRuleId) {
+        AlertRule alertRule = alertRuleRepository.findById(alertRuleId)
+            .orElseThrow(() -> new EntityNotFoundException("Alert rule not found"));
+
+        if (!alertRule.getUser().getId().equals(userId)) {
+            throw new EntityNotFoundException("Alert rule not found");
+        }
+
+        alertRuleRepository.delete(alertRule);
+    }
+
     private AlertRuleResponse toResponse(AlertRule alertRule) {
         return new AlertRuleResponse(
             alertRule.getId(),

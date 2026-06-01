@@ -1,8 +1,10 @@
 package com.finmonitor.mediator.service;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.finmonitor.control.dto.IndicatorDetailsResponse;
 import com.finmonitor.control.dto.IndicatorHistoryPointResponse;
@@ -22,15 +24,18 @@ public class IndicatorServiceImpl implements IIndicatorService {
     private final IndicatorRepository indicatorRepository;
     private final IndicatorValueRepository indicatorValueRepository;
     private final ReleaseEventRepository releaseEventRepository;
+    private final ExpectedWorldBankReleaseService expectedWorldBankReleaseService;
 
     public IndicatorServiceImpl(
         IndicatorRepository indicatorRepository,
         IndicatorValueRepository indicatorValueRepository,
-        ReleaseEventRepository releaseEventRepository
+        ReleaseEventRepository releaseEventRepository,
+        ExpectedWorldBankReleaseService expectedWorldBankReleaseService
     ) {
         this.indicatorRepository = indicatorRepository;
         this.indicatorValueRepository = indicatorValueRepository;
         this.releaseEventRepository = releaseEventRepository;
+        this.expectedWorldBankReleaseService = expectedWorldBankReleaseService;
     }
 
     @Override
@@ -64,18 +69,23 @@ public class IndicatorServiceImpl implements IIndicatorService {
                     value.getImportance()
                 ))
                 .toList(),
-            releaseEventRepository.findTop5ByIndicatorIdAndScheduledAtAfterOrderByScheduledAtAsc(
-                    indicator.getId(),
-                    LocalDateTime.now()
-                ).stream()
-                .map(event -> new com.finmonitor.control.dto.ReleaseEventResponse(
-                    event.getId(),
-                    event.getIndicator().getCode(),
-                    event.getIndicator().getName(),
-                    event.getCountry().getCode(),
-                    event.getScheduledAt(),
-                    event.getStatus()
-                ))
+            Stream.concat(
+                    releaseEventRepository.findTop5ByIndicatorIdAndScheduledAtAfterOrderByScheduledAtAsc(
+                            indicator.getId(),
+                            LocalDateTime.now()
+                        ).stream()
+                        .map(event -> new com.finmonitor.control.dto.ReleaseEventResponse(
+                            event.getId(),
+                            event.getIndicator().getCode(),
+                            event.getIndicator().getName(),
+                            event.getCountry().getCode(),
+                            event.getScheduledAt(),
+                            event.getStatus()
+                        )),
+                    expectedWorldBankReleaseService.findNextForIndicator(indicator).stream()
+                )
+                .sorted(Comparator.comparing(com.finmonitor.control.dto.ReleaseEventResponse::scheduledAt))
+                .limit(5)
                 .toList()
         ));
     }

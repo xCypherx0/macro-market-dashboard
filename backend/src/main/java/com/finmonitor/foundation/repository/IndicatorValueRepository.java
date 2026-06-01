@@ -11,6 +11,8 @@ public interface IndicatorValueRepository extends JpaRepository<IndicatorValue, 
 
     List<IndicatorValue> findByIndicatorIdOrderByReferenceDateAsc(Long indicatorId);
 
+    Optional<IndicatorValue> findTopByIndicatorIdOrderByReferenceDateDesc(Long indicatorId);
+
     Optional<IndicatorValue> findByIndicatorIdAndCountryIdAndReferenceDate(Long indicatorId, Long countryId, LocalDate referenceDate);
 
     List<IndicatorValue> findByIndicatorIdAndCountryIdAndReferenceDateBetweenOrderByReferenceDateAsc(

@@ -36,6 +36,9 @@ class IndicatorServiceImplTest {
     @Mock
     private ReleaseEventRepository releaseEventRepository;
 
+    @Mock
+    private ExpectedWorldBankReleaseService expectedWorldBankReleaseService;
+
     @InjectMocks
     private IndicatorServiceImpl indicatorService;
 
@@ -112,6 +115,16 @@ class IndicatorServiceImplTest {
         when(indicatorValueRepository.findByIndicatorIdOrderByReferenceDateAsc(1L)).thenReturn(List.of(value));
         when(releaseEventRepository.findTop5ByIndicatorIdAndScheduledAtAfterOrderByScheduledAtAsc(any(), any()))
             .thenReturn(List.of(event));
+        when(expectedWorldBankReleaseService.findNextForIndicator(indicator)).thenReturn(Optional.of(
+            new com.finmonitor.control.dto.ReleaseEventResponse(
+                -1L,
+                "WB_US_CPI_YOY_M",
+                "United States CPI Price YoY (Monthly)",
+                "US",
+                LocalDateTime.now().plusDays(3),
+                "EXPECTED"
+            )
+        ));
 
         var result = indicatorService.findDetails(1L);
 
@@ -120,8 +133,9 @@ class IndicatorServiceImplTest {
         assertThat(result.get().history()).hasSize(1);
         assertThat(result.get().history().get(0).countryCode()).isEqualTo("US");
         assertThat(result.get().history().get(0).actualValue()).isEqualByComparingTo("3.4");
-        assertThat(result.get().upcomingReleases()).hasSize(1);
-        assertThat(result.get().upcomingReleases().get(0).status()).isEqualTo("SCHEDULED");
+        assertThat(result.get().upcomingReleases()).hasSize(2);
+        assertThat(result.get().upcomingReleases()).extracting(com.finmonitor.control.dto.ReleaseEventResponse::status)
+            .contains("SCHEDULED", "EXPECTED");
     }
 
     @Test

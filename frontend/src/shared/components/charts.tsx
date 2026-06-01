@@ -23,12 +23,57 @@ type BarsChartProps = {
   height?: number;
 };
 
+type AreaChartLayout = {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+};
+
 function getMin(values: number[]) {
   return Math.min(...values);
 }
 
 function getMax(values: number[]) {
   return Math.max(...values);
+}
+
+function buildAreaChartPoints(values: number[], width: number, height: number, layout: AreaChartLayout) {
+  if (values.length === 0) {
+    return [];
+  }
+
+  if (values.length === 1) {
+    const centerY = (layout.top + (height - layout.bottom)) / 2;
+    return [
+      { x: layout.left, y: centerY },
+      { x: width - layout.right, y: centerY },
+    ];
+  }
+
+  const min = getMin(values);
+  const max = getMax(values);
+  const span = max - min || 1;
+  const usableWidth = width - layout.left - layout.right;
+  const usableHeight = height - layout.top - layout.bottom;
+
+  return values.map((value, index) => {
+    const x = layout.left + (usableWidth * index) / (values.length - 1);
+    const y = height - layout.bottom - ((value - min) / span) * usableHeight;
+    return { x, y };
+  });
+}
+
+function formatAxisValue(value: number) {
+  if (Math.abs(value) >= 1000) {
+    return Math.round(value).toLocaleString("ru-RU");
+  }
+
+  if (Math.abs(value) >= 10) {
+    return value.toFixed(1);
+  }
+
+  return value.toFixed(2);
 }
 
 function buildLineCoordinates(values: number[], width: number, height: number, padding: number) {
@@ -114,9 +159,31 @@ export function AreaTrendChart({
   const safePoints = points.length ? points : [{ label: "", value: 0 }];
   const values = safePoints.map((point) => point.value);
   const width = 720;
-  const padding = 28;
-  const polyline = buildLineCoordinates(values, width, height, padding);
-  const areaPath = buildAreaPath(values, width, height, padding);
+  const layout = { top: 24, right: 24, bottom: 28, left: 68 };
+  const chartPoints = buildAreaChartPoints(values, width, height, layout);
+  const polyline = chartPoints.map((point) => `${point.x},${point.y}`).join(" ");
+  const areaPath = chartPoints.length
+    ? `M ${chartPoints[0].x},${chartPoints[0].y} ${chartPoints
+        .slice(1)
+        .map((point) => `L ${point.x},${point.y}`)
+        .join(" ")} L ${chartPoints[chartPoints.length - 1].x},${height - layout.bottom} L ${
+        chartPoints[0].x
+      },${height - layout.bottom} Z`
+    : "";
+  const min = getMin(values);
+  const max = getMax(values);
+  const tickCount = 5;
+  const yTicks = Array.from({ length: tickCount }, (_, index) => {
+    const ratio = index / (tickCount - 1);
+    const y = layout.top + (height - layout.top - layout.bottom) * ratio;
+    const value = max - (max - min || 1) * ratio;
+
+    return {
+      y,
+      value: max === min ? max : value,
+      key: `${ratio}-${value}`,
+    };
+  });
 
   return (
     <div className="chart-frame">
@@ -128,15 +195,19 @@ export function AreaTrendChart({
           </linearGradient>
         </defs>
 
-        {[0.2, 0.4, 0.6, 0.8].map((ratio) => (
-          <line
-            key={ratio}
-            x1={padding}
-            x2={width - padding}
-            y1={padding + (height - padding * 2) * ratio}
-            y2={padding + (height - padding * 2) * ratio}
-            className="chart-grid-line"
-          />
+        {yTicks.map((tick) => (
+          <g key={tick.key}>
+            <line
+              x1={layout.left}
+              x2={width - layout.right}
+              y1={tick.y}
+              y2={tick.y}
+              className="chart-grid-line"
+            />
+            <text x={layout.left - 10} y={tick.y + 4} textAnchor="end" className="chart-axis-label">
+              {formatAxisValue(tick.value)}
+            </text>
+          </g>
         ))}
 
         <path d={areaPath} fill={`url(#area-fill-${stroke.replace(/[^a-z0-9]/gi, "")})`} />
@@ -150,9 +221,24 @@ export function AreaTrendChart({
         />
       </svg>
 
-      <div className="chart-labels">
-        {safePoints.map((point) => (
-          <span key={`${point.label}-${point.value}`}>{point.label}</span>
+      <div
+        className="chart-labels"
+        style={{
+          paddingLeft: `${layout.left}px`,
+          paddingRight: `${layout.right}px`,
+          gridTemplateColumns: `repeat(${safePoints.length}, minmax(0, 1fr))`,
+        }}
+      >
+        {safePoints.map((point, index) => (
+          <span
+            key={`${point.label}-${point.value}`}
+            className="chart-label"
+            style={{
+              textAlign: index === 0 ? "left" : index === safePoints.length - 1 ? "right" : "center",
+            }}
+          >
+            {point.label}
+          </span>
         ))}
       </div>
     </div>

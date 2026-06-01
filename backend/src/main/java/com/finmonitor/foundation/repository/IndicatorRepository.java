@@ -10,5 +10,7 @@ public interface IndicatorRepository extends JpaRepository<Indicator, Long> {
 
     List<Indicator> findAllByOrderByCategoryAscNameAsc();
 
+    List<Indicator> findAllByCodeStartingWithOrderByNameAsc(String prefix);
+
     Optional<Indicator> findByCode(String code);
 }
