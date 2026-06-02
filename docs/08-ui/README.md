@@ -33,3 +33,14 @@
 ## Назначение этапа
 
 Этап фиксирует пользовательскую структуру приложения и подтверждает, что web-часть действительно реализует сценарии, заявленные в требованиях.
+
+## Скриншоты интерфейса
+
+- [Экран входа](../images/ui-login.png)
+- [Дашборд: обзор метрик и рыночных карточек](../images/ui-dashboard-overview.png)
+- [Дашборд: economic map и forex screener](../images/ui-dashboard-market-intel.png)
+- [Каталог индикаторов](../images/ui-indicators.png)
+- [Календарь](../images/ui-calendar.png)
+- [Markets](../images/ui-markets.png)
+- [Watchlist](../images/ui-watchlist.png)
+- [Alerts](../images/ui-alerts.png)
