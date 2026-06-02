@@ -5,7 +5,9 @@ import java.util.Base64;
 
 import com.finmonitor.control.dto.AuthResponse;
 import com.finmonitor.control.dto.LoginRequest;
+import com.finmonitor.control.dto.RegisterRequest;
 import com.finmonitor.entity.model.User;
+import com.finmonitor.entity.model.UserRole;
 import com.finmonitor.foundation.repository.UserRepository;
 import com.finmonitor.mediator.api.IAuthService;
 import org.springframework.http.HttpStatus;
@@ -38,9 +40,38 @@ public class AuthServiceImpl implements IAuthService {
             user.getEmail(),
             user.getDisplayName(),
             user.getRole().name(),
-            "Basic " + Base64.getEncoder().encodeToString(
-                (request.email() + ":" + request.password()).getBytes(StandardCharsets.UTF_8)
-            )
+            buildAccessToken(request.email(), request.password())
+        );
+    }
+
+    @Override
+    public AuthResponse register(RegisterRequest request) {
+        String normalizedEmail = request.email().trim().toLowerCase();
+        String normalizedDisplayName = request.displayName().trim();
+
+        if (userRepository.findByEmail(normalizedEmail).isPresent()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
+        }
+
+        User user = userRepository.save(new User(
+            normalizedEmail,
+            passwordEncoder.encode(request.password()),
+            normalizedDisplayName,
+            UserRole.ROLE_USER
+        ));
+
+        return new AuthResponse(
+            user.getId(),
+            normalizedEmail,
+            normalizedDisplayName,
+            user.getRole().name(),
+            buildAccessToken(normalizedEmail, request.password())
+        );
+    }
+
+    private String buildAccessToken(String email, String password) {
+        return "Basic " + Base64.getEncoder().encodeToString(
+            (email + ":" + password).getBytes(StandardCharsets.UTF_8)
         );
     }
 }

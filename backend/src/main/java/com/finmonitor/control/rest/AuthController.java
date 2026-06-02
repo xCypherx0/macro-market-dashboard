@@ -2,6 +2,7 @@ package com.finmonitor.control.rest;
 
 import com.finmonitor.control.dto.AuthResponse;
 import com.finmonitor.control.dto.LoginRequest;
+import com.finmonitor.control.dto.RegisterRequest;
 import com.finmonitor.mediator.api.IAuthService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,5 +23,10 @@ public class AuthController {
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request);
+    }
+
+    @PostMapping("/register")
+    public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
+        return authService.register(request);
     }
 }

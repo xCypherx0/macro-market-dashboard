@@ -32,7 +32,20 @@ export async function fetchJson<T>(input: string, init?: JsonRequestInit): Promi
   });
 
   if (!response.ok) {
-    throw new Error(`Request failed with status ${response.status}`);
+    const contentType = response.headers.get("Content-Type") ?? "";
+    let message = `Request failed with status ${response.status}`;
+
+    if (contentType.includes("application/json")) {
+      const payload = (await response.json()) as { message?: string; error?: string };
+      message = payload.message ?? payload.error ?? message;
+    } else {
+      const text = (await response.text()).trim();
+      if (text) {
+        message = text;
+      }
+    }
+
+    throw new Error(message);
   }
 
   if (response.status === 204) {

@@ -8,6 +8,12 @@ export type AuthResponse = {
   accessToken: string;
 };
 
+export type RegisterRequest = {
+  displayName: string;
+  email: string;
+  password: string;
+};
+
 export type IndicatorSummary = {
   id: number;
   code: string;
@@ -78,6 +84,14 @@ export function login(email: string, password: string) {
   return fetchJson<AuthResponse>("/api/v1/auth/login", {
     method: "POST",
     body: JSON.stringify({ email, password }),
+    skipAuth: true,
+  });
+}
+
+export function register(request: RegisterRequest) {
+  return fetchJson<AuthResponse>("/api/v1/auth/register", {
+    method: "POST",
+    body: JSON.stringify(request),
     skipAuth: true,
   });
 }
