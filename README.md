@@ -32,7 +32,7 @@
 - каталог индикаторов с фильтрацией;
 - карточка индикатора с историей значений;
 - календарь макроэкономических публикаций;
-- watchlist и alert rules;
+- список наблюдения (watchlist) и правила оповещения (alerts);
 - административный импорт данных;
 - интеграция TradingView для рыночного контекста.
 
@@ -63,8 +63,8 @@ npm run dev
 
 Подробные инструкции:
 
-- [Run guide](docs/10-deployment/run-guide.md)
-- [Backend production-like run](docs/10-deployment/backend-production-run.md)
+- [Инструкция по запуску](docs/10-deployment/run-guide.md)
+- [Основной сценарий запуска backend](docs/10-deployment/backend-production-run.md)
 
 ## Демо-доступ
 
@@ -106,7 +106,7 @@ docs/      документация, диаграммы и материалы п
 | Этап | Содержание | Ссылка |
 |---|---|---|
 | 00 | Паспорт проекта, предметная область, акторы, границы MVP | [00-project-charter](docs/00-project-charter/README.md) |
-| 01 | Функциональные и нефункциональные требования, use cases, domain model | [01-requirements](docs/01-requirements/README.md) |
+| 01 | Функциональные и нефункциональные требования, пользовательские сценарии, модель предметной области | [01-requirements](docs/01-requirements/README.md) |
 | 02 | Архитектура PCMEF, диаграммы зависимостей, ADR | [02-architecture](docs/02-architecture/README.md) |
 | 03 | Проектирование базы данных и словарь схемы | [03-database](docs/03-database/README.md) |
 | 04 | Детальное проектирование и UML-сценарии | [04-detailed-design](docs/04-detailed-design/README.md) |
@@ -123,8 +123,8 @@ docs/      документация, диаграммы и материалы п
 
 - [Индекс документации](docs/README.md)
 - [Руководство по запуску](docs/10-deployment/run-guide.md)
-- [Production-like запуск backend](docs/10-deployment/backend-production-run.md)
-- [API contract](docs/09-api/api-contract.md)
+- [Основной сценарий запуска backend](docs/10-deployment/backend-production-run.md)
+- [Контракт API](docs/09-api/api-contract.md)
 - [Лицензия](LICENSE)
 
 ## Соответствие web-траектории

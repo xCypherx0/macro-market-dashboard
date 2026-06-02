@@ -2,7 +2,7 @@
 
 ## Содержание
 
-- [Import format](import-format.md)
+- [Формат импорта](import-format.md)
 
 ## Реализация backend
 

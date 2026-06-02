@@ -1,36 +1,36 @@
-# Production Run Backend
+# Основной запуск backend
 
-## Goal
+## Цель
 
-This scenario documents the minimum reproducible backend deployment flow that is close to the methodology requirements:
+Этот сценарий описывает минимальный воспроизводимый вариант запуска backend, который соответствует требованиям методички:
 
 - `Java 17`
 - `PostgreSQL`
-- packaged `WAR`
-- deployable on `Tomcat`
+- сборка в `WAR`
+- возможность развертывания на `Tomcat`
 
-The goal is not enterprise hardening. The goal is a clean, defendable production-like run for the course project.
+Цель этого документа не в промышленном усилении контура безопасности, а в понятном и защитопригодном сценарии запуска курсового проекта.
 
-## 1. Prepare PostgreSQL
+## 1. Подготовка PostgreSQL
 
-Create the target database:
+Создайте целевую базу данных:
 
 ```powershell
 psql -U postgres -d postgres -c "CREATE DATABASE finmonitor;"
 ```
 
-If the database already exists, keep using it.
+Если база уже существует, можно использовать её повторно.
 
-The application applies `schema.sql` automatically on startup through `spring.sql.init`.
+Схема из `schema.sql` применяется автоматически при запуске через `spring.sql.init`.
 
-## 2. Optional bootstrap users
+## 2. Необязательное создание стартовых пользователей
 
-For the first run you can bootstrap two accounts automatically:
+Для первого запуска можно автоматически создать две учётные записи:
 
 - `analyst@example.com`
 - `admin@example.com`
 
-Enable this through environment variables:
+Для этого задайте переменные окружения:
 
 ```powershell
 $env:APP_BOOTSTRAP_USERS="true"
@@ -40,9 +40,9 @@ $env:APP_BOOTSTRAP_ADMIN_EMAIL="admin@example.com"
 $env:APP_BOOTSTRAP_ADMIN_PASSWORD="Admin123!"
 ```
 
-This bootstrap only creates users if they are missing. It does not seed the full demo dataset.
+Этот механизм создаёт только пользователей, если их ещё нет в базе. Полный демонстрационный набор данных он не загружает.
 
-## 3. Configure PostgreSQL connection
+## 3. Настройка подключения к PostgreSQL
 
 ```powershell
 $env:DB_URL="jdbc:postgresql://localhost:5432/finmonitor"
@@ -50,68 +50,68 @@ $env:DB_USERNAME="postgres"
 $env:DB_PASSWORD="postgres"
 ```
 
-If your local password is different, replace `postgres` with the real password.
+Если локальный пароль отличается, замените `postgres` на фактическое значение.
 
-## 4. Build the WAR
+## 4. Сборка WAR
 
 ```powershell
 mvn -f backend/pom.xml package -Dspring-boot.repackage.skip=true
 ```
 
-Expected artifact:
+Ожидаемый артефакт:
 
 ```text
 backend/target/finmonitor-backend-0.1.0-SNAPSHOT.war
 ```
 
-This command produces a standard deployable `WAR` for `Tomcat`.
+Команда формирует стандартный `WAR`, который можно развернуть на `Tomcat`.
 
-## 5. Run backend against PostgreSQL for verification
+## 5. Проверка backend с PostgreSQL
 
-For a quick production-like verification on the local machine:
+Для быстрой локальной проверки этого сценария выполните:
 
 ```powershell
 mvn -f backend/pom.xml spring-boot:run
 ```
 
-Backend should start on:
+После запуска backend должен быть доступен по адресу:
 
 ```text
 http://localhost:8080
 ```
 
-Health check:
+Проверка доступности:
 
 ```text
 GET http://localhost:8080/api/v1/health
 ```
 
-## 6. Deploy to Tomcat
+## 6. Развёртывание на Tomcat
 
-If Apache Tomcat is installed, copy the generated WAR into `webapps/`:
+Если Apache Tomcat уже установлен, скопируйте полученный `WAR` в каталог `webapps/`:
 
 ```text
 finmonitor-backend-0.1.0-SNAPSHOT.war
 ```
 
-Then start Tomcat and verify the deployed backend through the same health endpoint.
+После этого запустите Tomcat и проверьте backend через тот же `health` endpoint.
 
-## 7. Recommended verification
+## 7. Рекомендуемая проверка
 
-Minimal verification sequence:
+Минимальная последовательность проверки:
 
 1. `GET /api/v1/health`
 2. `POST /api/v1/auth/login`
 3. `GET /api/v1/indicators`
-4. `POST /api/v1/admin/imports` with sample CSV or JSON
+4. `POST /api/v1/admin/imports` с тестовым CSV- или JSON-файлом
 
-## 8. Relation to demo profile
+## 8. Отличие от demo-профиля
 
-`demo` remains useful for rapid development and UI checks.
+`demo`-профиль остаётся полезным для быстрой локальной разработки и демонстрации интерфейса.
 
-Production run differs from demo because it uses:
+Основной сценарий отличается от `demo` следующим:
 
-- `PostgreSQL` instead of in-memory `H2`
-- packaged `WAR`
-- production-style startup path
-- optional bootstrap users instead of full demo market seed
+- используется `PostgreSQL`, а не `H2` в памяти;
+- backend собирается в `WAR`;
+- применяется основной путь запуска, а не `demo`-профиль;
+- при необходимости создаются только стартовые пользователи, без полной демонстрационной рыночной загрузки.

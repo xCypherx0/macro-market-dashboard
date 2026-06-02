@@ -7,8 +7,8 @@
 - каталог индикаторов;
 - карточка индикатора;
 - календарь релизов;
-- watchlist;
-- alert rules;
+- список наблюдения (watchlist);
+- правила оповещения (alerts);
 - административный импорт.
 
 ## Основные маршруты интерфейса
@@ -38,9 +38,9 @@
 
 - [Экран входа](../images/ui-login.png)
 - [Дашборд: обзор метрик и рыночных карточек](../images/ui-dashboard-overview.png)
-- [Дашборд: economic map и forex screener](../images/ui-dashboard-market-intel.png)
+- [Дашборд: экономическая карта и FX-скринер](../images/ui-dashboard-market-intel.png)
 - [Каталог индикаторов](../images/ui-indicators.png)
 - [Календарь](../images/ui-calendar.png)
-- [Markets](../images/ui-markets.png)
-- [Watchlist](../images/ui-watchlist.png)
-- [Alerts](../images/ui-alerts.png)
+- [Экран рыночных прокси (Markets)](../images/ui-markets.png)
+- [Экран списка наблюдения (watchlist)](../images/ui-watchlist.png)
+- [Экран правил оповещения (alerts)](../images/ui-alerts.png)

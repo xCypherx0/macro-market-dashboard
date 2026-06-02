@@ -2,8 +2,8 @@
 
 ## Содержание
 
-- [API contract](api-contract.md)
-- [OpenAPI source](../../backend/src/main/resources/openapi/finmonitor-openapi.yaml)
+- [Контракт API](api-contract.md)
+- [Исходная OpenAPI-спецификация](../../backend/src/main/resources/openapi/finmonitor-openapi.yaml)
 
 ## Назначение этапа
 
@@ -14,7 +14,7 @@
 - основные REST endpoint приложения;
 - структура запросов и ответов;
 - сценарии авторизации;
-- операции по индикаторам, календарю, watchlist и alert rules;
+- операции по индикаторам, календарю, списку наблюдения (watchlist) и правилам оповещения (alerts);
 - источник OpenAPI-спецификации в backend-части проекта.
 
 ## Примечание

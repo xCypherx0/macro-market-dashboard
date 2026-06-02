@@ -2,16 +2,16 @@
 
 ## Содержание
 
-- [Design class diagram: indicator details](images/design-class-indicator-details.png)
-- [Sequence: login](images/sequence-login.png)
-- [Sequence: view indicator card](images/sequence-view-indicator-card.png)
-- [Sequence: add watchlist item](images/sequence-add-watchlist-item.png)
-- [Sequence: create alert rule](images/sequence-create-alert-rule.png)
-- [Sequence: import data](images/sequence-import-data.png)
+- [Проектная диаграмма классов: карточка индикатора](images/design-class-indicator-details.png)
+- [Диаграмма последовательности: вход](images/sequence-login.png)
+- [Диаграмма последовательности: просмотр карточки индикатора](images/sequence-view-indicator-card.png)
+- [Диаграмма последовательности: добавление в watchlist](images/sequence-add-watchlist-item.png)
+- [Диаграмма последовательности: создание правила наблюдения](images/sequence-create-alert-rule.png)
+- [Диаграмма последовательности: импорт данных](images/sequence-import-data.png)
 
 ## Назначение этапа
 
-Этап фиксирует внутренние сценарии взаимодействия компонентов и уточняет состав объектов, участвующих в ключевых use cases.
+Этап фиксирует внутренние сценарии взаимодействия компонентов и уточняет состав объектов, участвующих в ключевых пользовательских сценариях.
 
 ## Ключевые сценарии детализации
 

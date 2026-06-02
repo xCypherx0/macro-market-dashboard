@@ -2,8 +2,8 @@
 
 ## Содержание
 
-- [PCMEF package diagram](images/pcmef-package-diagram.png)
-- [Dependency diagram](images/dependency-diagram.png)
+- [Пакетная диаграмма PCMEF](images/pcmef-package-diagram.png)
+- [Диаграмма зависимостей](images/dependency-diagram.png)
 - [ADR-0001: web stack React + Spring Boot](adr/0001-web-react-spring.md)
 
 ## Выбранный архитектурный стиль

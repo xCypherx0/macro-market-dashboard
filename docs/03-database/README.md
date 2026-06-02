@@ -3,7 +3,7 @@
 ## Содержание
 
 - [Словарь схемы и описание таблиц](schema.md)
-- [ER diagram](images/er-diagram.png)
+- [ER-диаграмма](images/er-diagram.png)
 
 ## Логическая модель данных
 

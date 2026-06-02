@@ -2,19 +2,19 @@
 
 ## Содержание
 
-- [Run guide](run-guide.md)
-- [Backend production-like run](backend-production-run.md)
-- [Deployment diagram](images/deployment-diagram.png)
+- [Инструкция по запуску](run-guide.md)
+- [Основной сценарий запуска backend](backend-production-run.md)
+- [Схема развёртывания](images/deployment-diagram.png)
 
 ## Что включает этап
 
 - инструкции запуска frontend и backend;
 - настройку PostgreSQL и переменных окружения;
-- production-like сценарий запуска backend как WAR-приложения;
+- основной сценарий запуска backend как WAR-приложения;
 - итоговую схему развёртывания.
 
 ## Назначение артефактов
 
 - `run-guide.md` — локальный сценарий запуска проекта;
-- `backend-production-run.md` — приближённый к защите сценарий запуска backend;
+- `backend-production-run.md` — основной сценарий запуска backend с PostgreSQL и WAR-сборкой;
 - `deployment-diagram.png` — схема размещения frontend, backend и базы данных.
