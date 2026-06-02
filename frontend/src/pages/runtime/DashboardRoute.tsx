@@ -1,8 +1,7 @@
-import { Link } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 
 import {
-  getHealth,
   getIndicatorDetails,
   getIndicators,
   getUpcomingReleases,
@@ -14,6 +13,7 @@ import {
 } from "../../shared/api/finmonitorApi";
 import { useAuth } from "../../shared/auth/AuthContext";
 import { BarsTrendChart, Sparkline, type ChartPoint } from "../../shared/components/charts";
+import { TradingViewEconomicMap } from "../../shared/components/TradingViewEconomicMap";
 import { TradingViewWidget } from "../../shared/components/TradingViewWidget";
 
 type IndicatorSnapshot = {
@@ -21,12 +21,13 @@ type IndicatorSnapshot = {
   code: string;
   name: string;
   category: string;
-  latestValue: number | null;
-  previousValue: number | null;
+  latestValue: null | number;
+  previousValue: null | number;
   chartValues: number[];
 };
 
 const miniChartScript = "https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js";
+const screenerScript = "https://s3.tradingview.com/external-embedding/embed-widget-screener.js";
 
 const marketWidgets = [
   {
@@ -62,11 +63,25 @@ function buildMiniWidgetConfig(symbol: string) {
     dateRange: "12M",
     noTimeScale: false,
     colorTheme: "dark",
-    isTransparent: true,
+    isTransparent: false,
     locale: "ru",
     width: "100%",
     autosize: true,
     height: "100%",
+  };
+}
+
+function buildFxScreenerConfig() {
+  return {
+    width: "100%",
+    height: 550,
+    defaultColumn: "overview",
+    defaultScreen: "general",
+    showToolbar: true,
+    locale: "ru",
+    market: "forex",
+    colorTheme: "dark",
+    isTransparent: false,
   };
 }
 
@@ -79,7 +94,7 @@ function formatDateTime(value: string) {
   });
 }
 
-function formatDelta(current: number | null, previous: number | null) {
+function formatDelta(current: null | number, previous: null | number) {
   if (current === null || previous === null) {
     return "Нет прошлой точки";
   }
@@ -153,7 +168,6 @@ export function DashboardRoute() {
   const [indicators, setIndicators] = useState<IndicatorSummary[]>([]);
   const [watchlist, setWatchlist] = useState<WatchlistEntry[]>([]);
   const [snapshots, setSnapshots] = useState<IndicatorSnapshot[]>([]);
-  const [healthStatus, setHealthStatus] = useState("UNKNOWN");
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
@@ -169,14 +183,12 @@ export function DashboardRoute() {
       setErrorMessage("");
 
       try {
-        const [health, indicatorRows, upcomingReleases, watchlistRows] = await Promise.all([
-          getHealth(),
+        const [indicatorRows, upcomingReleases, watchlistRows] = await Promise.all([
           getIndicators(),
           getUpcomingReleases(7),
           getWatchlist(userId),
         ]);
 
-        setHealthStatus(health.status);
         setIndicators(indicatorRows);
         setReleases(upcomingReleases);
         setWatchlist(watchlistRows);
@@ -201,33 +213,10 @@ export function DashboardRoute() {
 
   const releasePulse = useMemo(() => getGroupedReleaseCounts(releases), [releases]);
   const categoryMix = useMemo(() => getCategoryMix(indicators), [indicators]);
-  const nextRelease = releases[0];
 
   return (
     <section className="page-grid">
-      <div className="hero-card hero-card--dark">
-        <div className="hero-layout hero-layout--single">
-          <div>
-            <p className="eyebrow">Market overview</p>
-            <h2>Ключевые серии и ближайшие макрособытия</h2>
-            <p>
-              Дашборд теперь показывает не абстрактное состояние системы, а сами рабочие индикаторы: динамику по
-              сериям, плотность релизов и кликабельный watchlist аналитика.
-            </p>
-            <div className="status-row">
-              <span className={healthStatus === "UP" ? "pill pill--success" : "pill pill--danger"}>
-                Backend: {healthStatus}
-              </span>
-              {nextRelease ? (
-                <span className="pill pill--accent">
-                  Next release: {nextRelease.countryCode} {formatDateTime(nextRelease.scheduledAt)}
-                </span>
-              ) : null}
-            </div>
-            {errorMessage ? <p className="status-line status-line--error">{errorMessage}</p> : null}
-          </div>
-        </div>
-      </div>
+      {errorMessage ? <p className="status-line status-line--error">{errorMessage}</p> : null}
 
       <div className="metrics-grid metrics-grid--dense">
         {snapshots.map((snapshot) => (
@@ -368,7 +357,11 @@ export function DashboardRoute() {
 
           <div className="watchlist-list">
             {watchlist.map((entry) => (
-              <Link key={entry.id} className="watchlist-item watchlist-item--dark watchlist-item--interactive" to={`/indicators/${entry.indicatorId}`}>
+              <Link
+                key={entry.id}
+                className="watchlist-item watchlist-item--dark watchlist-item--interactive"
+                to={`/indicators/${entry.indicatorId}`}
+              >
                 <div className="watchlist-item__top">
                   <div>
                     <span className="list-card__label">{entry.indicatorCode}</span>
@@ -386,6 +379,27 @@ export function DashboardRoute() {
             ) : null}
           </div>
         </section>
+      </div>
+
+      <div className="dashboard-market-intel">
+        <TradingViewEconomicMap
+          className="panel panel--dark tv-widget-shell tv-widget-shell--map"
+          title="Economic map"
+          description="Geographic view of the current macro backdrop across countries and regions."
+          minHeight={560}
+        />
+
+        <TradingViewWidget
+          className="panel panel--dark tv-widget-shell tv-widget-shell--large"
+          scriptSrc={screenerScript}
+          config={buildFxScreenerConfig()}
+          eyebrow="FX desk"
+          title="Forex screener"
+          description="Sortable FX universe with overview metrics, movers, and quick filtering."
+          symbolUrl="https://www.tradingview.com/markets/currencies/"
+          symbolLabel="Forex Screener"
+          minHeight={560}
+        />
       </div>
     </section>
   );

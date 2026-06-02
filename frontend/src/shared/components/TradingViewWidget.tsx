@@ -5,6 +5,8 @@ type TradingViewWidgetProps = {
   config: Record<string, unknown>;
   className?: string;
   title: string;
+  eyebrow?: string;
+  description?: string;
   symbolUrl: string;
   symbolLabel: string;
   minHeight?: number;
@@ -15,6 +17,8 @@ export function TradingViewWidget({
   config,
   className,
   title,
+  eyebrow = "TradingView",
+  description,
   symbolUrl,
   symbolLabel,
   minHeight = 220,
@@ -65,10 +69,11 @@ export function TradingViewWidget({
   return (
     <div className={className} style={{ minHeight: `${minHeight}px` }}>
       <div className="tv-widget-shell__header">
-        <p className="eyebrow">TradingView</p>
+        <p className="eyebrow">{eyebrow}</p>
         <h3>{title}</h3>
+        {description ? <p className="tv-widget-shell__description">{description}</p> : null}
       </div>
-      <div ref={containerRef} className="tv-widget-shell__body" style={{ minHeight: `${Math.max(minHeight - 52, 180)}px` }} />
+      <div ref={containerRef} className="tv-widget-shell__body" style={{ minHeight: `${Math.max(minHeight - 52, 120)}px` }} />
     </div>
   );
 }

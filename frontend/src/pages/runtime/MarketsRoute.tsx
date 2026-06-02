@@ -88,7 +88,7 @@ function buildMiniWidgetConfig(symbol: string) {
     dateRange: "12M",
     noTimeScale: false,
     colorTheme: "dark",
-    isTransparent: true,
+    isTransparent: false,
     locale: "ru",
     width: "100%",
     autosize: true,
