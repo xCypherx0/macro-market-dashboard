@@ -1,13 +1,19 @@
-# Этап 4. Детальное проектирование
+# Этап 4 — Детальное проектирование
 
-На этом этапе будут подготовлены:
+## Содержание
 
-- диаграммы последовательности для ключевых use cases;
-- диаграммы классов проектирования;
-- описание DTO и контрактов API;
-- описание сценариев ошибок и валидации.
+- [Design class diagram: indicator details](images/design-class-indicator-details.png)
+- [Sequence: login](images/sequence-login.png)
+- [Sequence: view indicator card](images/sequence-view-indicator-card.png)
+- [Sequence: add watchlist item](images/sequence-add-watchlist-item.png)
+- [Sequence: create alert rule](images/sequence-create-alert-rule.png)
+- [Sequence: import data](images/sequence-import-data.png)
 
-Ключевые сценарии для детализации:
+## Назначение этапа
+
+Этап фиксирует внутренние сценарии взаимодействия компонентов и уточняет состав объектов, участвующих в ключевых use cases.
+
+## Ключевые сценарии детализации
 
 1. Авторизация пользователя.
 2. Просмотр истории значений индикатора.
@@ -15,11 +21,11 @@
 4. Создание alert rule.
 5. Импорт данных администратором.
 
-## Диаграммы этапа
+## Что описывают диаграммы
 
-- `diagrams/design-class-indicator-details.puml` — диаграмма классов проектирования для карточки индикатора.
-- `diagrams/sequence-login.puml` — сценарий авторизации пользователя.
-- `diagrams/sequence-view-indicator-card.puml` — сценарий просмотра карточки индикатора.
-- `diagrams/sequence-add-watchlist-item.puml` — сценарий добавления индикатора в watchlist.
-- `diagrams/sequence-create-alert-rule.puml` — сценарий создания alert rule.
-- `diagrams/sequence-import-data.puml` — сценарий импорта рыночных данных.
+- `design-class-indicator-details.png` — проектная модель карточки индикатора;
+- `sequence-login.png` — прохождение запроса авторизации через frontend и backend;
+- `sequence-view-indicator-card.png` — загрузка карточки индикатора и связанных данных;
+- `sequence-add-watchlist-item.png` — добавление наблюдаемого индикатора;
+- `sequence-create-alert-rule.png` — создание пользовательского правила наблюдения;
+- `sequence-import-data.png` — обработка административного импорта.
